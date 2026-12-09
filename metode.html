@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cara Kerja AHP–TOPSIS — SPK Laptop</title>
+<meta name="description" content="Penjelasan singkat dan simulasi langkah demi langkah metode AHP dan TOPSIS untuk memilih laptop.">
+<meta name="theme-color" content="#dadada">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/metode.css">
+</head>
+<body class="metode">
+
+<header class="top">
+  <a class="logo" href="index.html" aria-label="SPK Laptop, ke beranda">
+    <svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><circle cx="14" cy="14" r="12.6" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="8.2" y="8.6" width="11.6" height="7.8" rx="1.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M6.6 19.6h14.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    <span>spk.laptop</span>
+  </a>
+  <button class="pill pill-white menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">
+    <span class="roll"><span id="menuTxt" data-t="Menu">Menu</span></span><i class="dots" aria-hidden="true"></i>
+  </button>
+  <div class="top-r">
+    <a class="pill pill-white hide-sm" href="index.html"><span class="roll"><span data-t="Beranda">Beranda</span></span></a>
+    <a class="pill pill-lime" href="index.html#rekomendasi"><span class="roll"><span data-t="Cari laptop">Cari laptop</span></span></a>
+  </div>
+</header>
+
+<nav class="menu" id="menu" aria-label="Navigasi utama" inert>
+  <ul>
+    <li style="--i:0"><a href="index.html"><small>00</small>Beranda</a></li>
+    <li style="--i:1"><a href="#ahp-sim"><small>01</small>Simulasi AHP</a></li>
+    <li style="--i:2"><a href="#topsis-sim"><small>02</small>Simulasi TOPSIS</a></li>
+    <li style="--i:3"><a href="index.html#rekomendasi"><small>03</small>Coba rekomendasi</a></li>
+    <li style="--i:4"><a href="index.html#katalog"><small>04</small>Katalog</a></li>
+  </ul>
+  <div class="menu-foot"><span>Sistem pendukung keputusan</span><span>Teknik Industri</span></div>
+</nav>
+
+<main id="top">
+
+  <section class="m-hero">
+    <p class="label m-in">(Metode)</p>
+    <h1 class="m-title">
+      <span class="line"><span>AHP + TOPSIS</span></span>
+    </h1>
+    <div class="m-intro">
+      <p class="m-lead m-in">Dua metode, satu tujuan: mengubah pendapat 15 mahasiswa dan tumpukan spesifikasi menjadi satu peringkat yang bisa dijelaskan. Gulir pelan-pelan, angkanya bergerak mengikuti.</p>
+      <div class="m-duo">
+        <a class="m-card m-in" href="#ahp-sim" style="--c:var(--lime)">
+          <span class="label">(1) AHP</span>
+          <b>Kriteria mana yang paling penting?</b>
+          <span class="m-card-foot">Analytic Hierarchy Process <i>→</i></span>
+        </a>
+        <a class="m-card m-in" href="#topsis-sim" style="--c:var(--pink)">
+          <span class="label">(2) TOPSIS</span>
+          <b>Laptop mana yang paling dekat dengan ideal?</b>
+          <span class="m-card-foot">Technique for Order Preference by Similarity to Ideal Solution <i>→</i></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== AHP ===== -->
+  <section class="scrolly dark" id="ahp-sim" data-sim="ahp">
+    <div class="sc-head">
+      <p class="label">Bagian 1</p>
+      <h2 class="big">AHP</h2>
+    </div>
+    <div class="sc-grid">
+      <div class="stage" aria-hidden="true">
+        <div class="stage-bar"><span class="stage-k" data-k></span><span class="stage-dots" data-dots></span></div>
+        <div class="scene" data-scene="crit"><div class="crit-cloud" id="critCloud"></div></div>
+        <div class="scene" data-scene="pair">
+          <div class="pair">
+            <p class="pair-n" id="pairN"></p>
+            <div class="pair-names"><b id="pairA"></b><span>vs</span><b id="pairB"></b></div>
+            <div class="saaty"><div class="saaty-ticks" id="saatyTicks"></div><i class="saaty-dot" id="saatyDot"></i></div>
+            <p class="pair-cap" id="pairCap"></p>
+          </div>
+        </div>
+        <div class="scene" data-scene="matrix"><div class="mtx" id="mtx"></div></div>
+        <div class="scene" data-scene="weights"><div class="sw" id="simW"></div></div>
+        <div class="scene" data-scene="cr">
+          <div class="crbox">
+            <b id="crNum">0,000</b>
+            <span class="label">Rasio konsistensi (CR)</span>
+            <div class="gauge"><div class="gauge-fill" id="crFill"></div><i class="gauge-lim"><span>batas 0,1</span></i></div>
+            <div class="gauge-scale"><span>0</span><span>0,05</span><span>0,10</span><span>0,15</span><span>0,20</span></div>
+            <p class="cr-ok"><span class="tag">Konsisten</span> Jawaban responden bisa dipakai.</p>
+          </div>
+        </div>
+      </div>
+      <div class="steps">
+        <article class="step"><p class="step-k">01 / Kriteria</p><h3>Delapan hal untuk ditimbang</h3><p>Memilih laptop berarti menimbang harga, prosesor, RAM, penyimpanan, GPU, baterai, berat, dan garansi sekaligus. Masalahnya, tidak semuanya sama penting.</p></article>
+        <article class="step"><p class="step-k">02 / Berpasangan</p><h3>Satu pertanyaan kecil, berkali-kali</h3><p>Daripada menebak bobot langsung, responden cukup menjawab: dari dua kriteria ini, mana yang lebih penting, dan seberapa? Skalanya 1 (sama penting) sampai 9 (mutlak lebih penting). Jawaban 15 orang digabung dengan rata-rata geometrik.</p></article>
+        <article class="step"><p class="step-k">03 / Matriks</p><h3>28 pasangan, satu matriks</h3><p>Semua jawaban disusun jadi matriks 8×8. Diagonalnya selalu 1, dan sisi bawah adalah kebalikan sisi atas: kalau RAM 1,76 kali lebih penting dari harga, maka harga 0,57 kali RAM.</p></article>
+        <article class="step"><p class="step-k">04 / Bobot</p><h3>Matriks menjadi bobot</h3><p>Bobot diambil dari vektor eigen utama matriks. Hasilnya, RAM paling diutamakan, disusul prosesor dan GPU. Jumlah semua bobot selalu 100%.</p></article>
+        <article class="step"><p class="step-k">05 / Konsistensi</p><h3>Apakah jawabannya masuk akal?</h3><p>Terakhir, dicek apakah jawaban saling konsisten. Kalau A lebih penting dari B dan B dari C, seharusnya A juga lebih penting dari C. Rasio konsistensi di bawah 0,1 berarti aman dipakai.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="marquee-track"><span>Bobot sudah ada</span><span>Sekarang urutkan laptopnya</span><span>Bobot sudah ada</span><span>Sekarang urutkan laptopnya</span><span>Bobot sudah ada</span><span>Sekarang urutkan laptopnya</span><span>Bobot sudah ada</span><span>Sekarang urutkan laptopnya</span></div></div>
+
+  <!-- ===== TOPSIS ===== -->
+  <section class="scrolly light" id="topsis-sim" data-sim="topsis">
+    <div class="sc-head">
+      <p class="label">Bagian 2</p>
+      <h2 class="big">TOPSIS</h2>
+    </div>
+    <div class="sc-grid">
+      <div class="stage" aria-hidden="true">
+        <div class="stage-bar"><span class="stage-k" data-k></span><span class="stage-dots" data-dots></span></div>
+        <div class="scene" data-scene="alts"><div class="alts" id="alts"></div></div>
+        <div class="scene" data-scene="table">
+          <div class="tw dm-wrap"><table class="dm" id="dm"></table></div>
+          <p class="dm-cap" id="dmCap"></p>
+        </div>
+        <div class="scene" data-scene="dist"><div class="dist" id="dist"></div></div>
+        <div class="scene" data-scene="track">
+          <div class="track" id="track"></div>
+        </div>
+        <div class="scene" data-scene="rank"><ol class="rank" id="rank"></ol></div>
+      </div>
+      <div class="steps">
+        <article class="step"><p class="step-k">01 / Alternatif</p><h3>Ambil empat laptop</h3><p>Sebagai contoh, empat laptop dengan karakter berbeda: murah, gaming, ringan, dan bisnis. TOPSIS akan mengurutkan mereka memakai bobot AHP tadi.</p></article>
+        <article class="step"><p class="step-k">02 / Matriks keputusan</p><h3>Semua angka dalam satu tabel</h3><p>Spesifikasi ditulis berdampingan. Tapi satuannya berbeda-beda: juta rupiah, GB, kg, jam. Angka-angka ini belum bisa dibandingkan langsung.</p></article>
+        <article class="step"><p class="step-k">03 / Normalisasi</p><h3>Samakan skalanya</h3><p>Setiap nilai dibagi akar dari jumlah kuadrat kolomnya. Sekarang semua kriteria berada di skala yang sama, antara 0 dan 1.</p></article>
+        <article class="step"><p class="step-k">04 / Pembobotan</p><h3>Kalikan dengan bobot</h3><p>Nilai ternormalisasi dikalikan bobot AHP. Kriteria yang lebih penting kini punya pengaruh lebih besar pada hasil akhir.</p></article>
+        <article class="step"><p class="step-k">05 / Solusi ideal</p><h3>Cari yang terbaik dan terburuk</h3><p>Untuk tiap kriteria diambil nilai terbaik (A⁺, hijau) dan terburuk (A⁻, merah muda). Hati-hati: untuk harga dan berat, yang terbaik justru yang paling kecil.</p></article>
+        <article class="step"><p class="step-k">06 / Jarak</p><h3>Seberapa jauh dari ideal?</h3><p>Setiap laptop diukur jaraknya ke A⁺ (D⁺) dan ke A⁻ (D⁻). Laptop yang bagus dekat dengan A⁺ dan jauh dari A⁻.</p></article>
+        <article class="step"><p class="step-k">07 / Preferensi</p><h3>Satu angka, 0 sampai 1</h3><p>V = D⁻ ÷ (D⁺ + D⁻). Nilai yang mendekati 1 berarti hampir ideal, yang mendekati 0 berarti hampir terburuk.</p></article>
+        <article class="step"><p class="step-k">08 / Peringkat</p><h3>Urutkan, selesai</h3><p>Laptop diurutkan dari V terbesar. Di halaman utama, langkah yang sama dijalankan untuk semua laptop yang lolos syarat kebutuhanmu.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec lime m-end">
+    <p class="label">Giliranmu</p>
+    <h2 class="big">Coba dengan<br>kebutuhanmu</h2>
+    <div class="m-end-row">
+      <p class="lead">Atur anggaran dan tujuan pakai, lalu lihat langkah yang sama berjalan untuk semua laptop yang cocok.</p>
+      <a class="pill pill-ink pill-lg" href="index.html#rekomendasi"><span class="roll"><span data-t="Cari rekomendasi">Cari rekomendasi</span></span><span class="arr" aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-top">
+    <p>Simulasi memakai bobot AHP dari 15 responden dan empat laptop contoh. Data laptop adalah perkiraan.</p>
+    <p>AHP–TOPSIS<br>8 kriteria<br>49 alternatif</p>
+    <p><a class="pill pill-white" href="#top"><span class="roll"><span data-t="Kembali ke atas">Kembali ke atas</span></span></a></p>
+  </div>
+  <p class="foot-word in" aria-label="spk.laptop">spk.laptop</p>
+  <div class="foot-bot"><span>Untuk mahasiswa Teknik Industri</span><a href="index.html">Beranda</a></div>
+</footer>
+
+<script src="assets/js/data.js" defer></script>
+<script src="assets/js/fx.js" defer></script>
+<script src="assets/js/metode.js" defer></script>
+</body>
+</html>

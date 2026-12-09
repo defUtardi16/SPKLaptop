@@ -1,91 +1,9 @@
 /* SPK Pemilihan Laptop - AHP & TOPSIS */
 (()=>{
 "use strict";
-/* ---------- Data ---------- */
-const K=["Harga","Prosesor","RAM","Penyimpanan","GPU","Baterai","Berat","Garansi"],COST=[1,0,0,0,0,0,1,0];
-const G=[[1,0.599,0.569,0.494,0.582,0.898,1.597,1.082],[1.671,1,0.831,1.318,1.1,1.184,1.553,1.87],[1.758,1.204,1,2.035,1.076,1.615,2.19,1.274],[2.025,0.759,0.491,1,0.929,1.364,1.225,1.318],[1.719,0.909,0.929,1.076,1,1.204,1.526,1.435],[1.113,0.845,0.619,0.733,0.831,1,1,1.326],[0.626,0.644,0.457,0.816,0.655,1,1,0.849],[0.924,0.535,0.785,0.759,0.697,0.754,1.177,1]];
-// [nama, harga jt, prosesor, RAM, SSD, GPU, baterai, berat, garansi, upgrade, warna]
-const L=[
-// [nama, harga(jt), prosesor, RAM, SSD, GPU, baterai(jam), berat(kg), garansi(th), upgrade, kategori]
-["Lenovo ThinkPad E14 Gen 5",12.9,66,16,512,22,10,1.41,1,"RAM & SSD bisa upgrade","Bisnis"],
-["Lenovo ThinkPad L14 Gen 4",14.5,68,16,512,24,11,1.4,3,"RAM & SSD bisa upgrade","Bisnis"],
-["Lenovo ThinkPad T14 Gen 4",24.9,82,16,512,30,12,1.4,3,"RAM & SSD bisa upgrade","Bisnis"],
-["Lenovo ThinkPad X1 Carbon Gen 11",38,88,32,1024,35,14,1.12,3,"RAM onboard","Bisnis"],
-["Lenovo IdeaPad Slim 3",8.9,62,8,512,20,9,1.62,2,"RAM & SSD bisa upgrade","Reguler"],
-["Lenovo IdeaPad Slim 5",10.2,63,16,512,20,10,1.62,2,"RAM bisa upgrade","Reguler"],
-["Lenovo Yoga Slim 7",17.9,80,16,512,34,13,1.3,2,"RAM onboard","Ultrabook"],
-["Lenovo LOQ 15",16.5,76,16,512,74,6,2.4,2,"RAM & SSD bisa upgrade","Gaming"],
-["Lenovo Legion 5",24.9,88,32,1024,88,6,2.4,2,"RAM & SSD bisa upgrade","Gaming"],
-["Lenovo Legion Pro 5",31.9,90,32,512,92,6,2.5,2,"RAM & SSD bisa upgrade","Gaming"],
-["ASUS Vivobook Go 14",7.9,58,8,512,20,8,1.38,2,"SSD bisa upgrade","Reguler"],
-["ASUS Vivobook 14",8.8,60,16,512,22,9,1.4,2,"SSD bisa upgrade","Reguler"],
-["ASUS ExpertBook B1",11.5,64,16,512,22,10,1.4,3,"RAM & SSD bisa upgrade","Bisnis"],
-["ASUS Zenbook 14 OLED",19.9,85,32,1024,38,13,1.2,2,"RAM onboard","Ultrabook"],
-["ASUS Zenbook S 13 OLED",23.9,84,16,512,36,13,1.0,2,"RAM onboard","Ultrabook"],
-["ASUS TUF Gaming A15",13.9,72,16,512,62,6,2.3,2,"RAM & SSD bisa upgrade","Gaming"],
-["ASUS ROG Strix G16",27.9,89,16,1024,88,6,2.5,2,"RAM & SSD bisa upgrade","Gaming"],
-["ASUS ROG Zephyrus G14",31.5,91,16,1024,87,8,1.5,2,"SSD bisa upgrade","Gaming"],
-["Acer Aspire Lite 14",7.5,57,8,512,20,8,1.4,2,"RAM & SSD bisa upgrade","Reguler"],
-["Acer Aspire 5",9.5,62,16,512,20,8,1.75,2,"RAM & SSD bisa upgrade","Reguler"],
-["Acer Swift Go 14",15.5,78,16,512,30,11,1.3,2,"RAM onboard","Ultrabook"],
-["Acer Swift X 14",19.5,84,16,512,70,8,1.5,2,"SSD bisa upgrade","Kreator"],
-["Acer TravelMate P2",12.0,65,16,512,22,10,1.7,3,"RAM & SSD bisa upgrade","Bisnis"],
-["Acer Nitro V 15",15.9,74,16,512,72,6,2.1,1,"RAM & SSD bisa upgrade","Gaming"],
-["Acer Predator Helios Neo 16",22.9,86,16,1024,86,5,2.6,2,"RAM & SSD bisa upgrade","Gaming"],
-["HP Pavilion 14",12.5,66,16,512,24,10,1.4,1,"SSD bisa upgrade","Reguler"],
-["HP Envy x360 14",16.5,80,16,512,28,12,1.4,1,"RAM onboard","Ultrabook"],
-["HP ProBook 440 G10",12.9,66,16,512,22,10,1.4,1,"RAM & SSD bisa upgrade","Bisnis"],
-["HP EliteBook 840 G10",29.9,84,16,512,30,13,1.4,3,"RAM & SSD bisa upgrade","Bisnis"],
-["HP Victus 16",20.5,82,16,1024,86,6,2.3,1,"RAM & SSD bisa upgrade","Gaming"],
-["HP OMEN 16",25.5,86,16,1024,86,6,2.3,1,"RAM & SSD bisa upgrade","Gaming"],
-["Dell Inspiron 14",14.9,80,16,512,26,9,1.5,1,"RAM & SSD bisa upgrade","Reguler"],
-["Dell Inspiron 15",9.7,60,8,512,20,8,1.65,1,"RAM & SSD bisa upgrade","Reguler"],
-["Dell Latitude 5440",18.5,68,16,512,24,11,1.5,3,"RAM & SSD bisa upgrade","Bisnis"],
-["Dell XPS 13",29.9,86,16,512,36,13,1.17,1,"RAM onboard","Ultrabook"],
-["Dell G15",17.5,74,16,512,72,5,2.6,1,"RAM & SSD bisa upgrade","Gaming"],
-["MSI Modern 14",11.9,64,16,512,22,9,1.4,2,"RAM & SSD bisa upgrade","Reguler"],
-["MSI Prestige 14",21.9,84,16,1024,34,13,1.3,2,"SSD bisa upgrade","Ultrabook"],
-["MSI Thin 15",15.9,74,16,512,72,6,1.86,2,"RAM & SSD bisa upgrade","Gaming"],
-["MSI Katana 15",22.5,84,16,1024,86,5,2.25,2,"RAM & SSD bisa upgrade","Gaming"],
-["Apple MacBook Air M2",16.9,82,8,256,40,15,1.24,1,"Tidak bisa upgrade","Ultrabook"],
-["Apple MacBook Air M3",19.9,86,16,512,45,15,1.24,1,"Tidak bisa upgrade","Ultrabook"],
-["Apple MacBook Pro 14 M3 Pro",36.9,93,16,512,70,16,1.6,1,"Tidak bisa upgrade","Kreator"],
-["Samsung Galaxy Book4",12.9,66,16,512,22,12,1.55,1,"SSD bisa upgrade","Reguler"],
-["Samsung Galaxy Book3 Pro",17.9,80,16,512,30,13,1.17,1,"RAM onboard","Ultrabook"],
-["Huawei MateBook D 14",9.9,62,16,512,22,10,1.4,2,"RAM onboard","Reguler"],
-["Huawei MateBook 14",16.9,78,16,512,28,12,1.4,2,"RAM onboard","Ultrabook"],
-["Axioo Hype 5",6.9,54,8,256,18,8,1.5,1,"RAM & SSD bisa upgrade","Reguler"],
-["Axioo MyBook 14",7.9,56,16,512,18,8,1.4,1,"RAM & SSD bisa upgrade","Reguler"]];
-const IMG={"Lenovo Legion 5": "assets/images/laptop-001.webp", "ASUS Zenbook 14 OLED": "assets/images/laptop-002.webp", "Lenovo Legion Pro 5": "assets/images/laptop-003.webp", "Lenovo ThinkPad X1 Carbon Gen 11": "assets/images/laptop-004.webp", "ASUS ROG Zephyrus G14": "assets/images/laptop-005.webp", "MSI Katana 15": "assets/images/laptop-006.webp", "Acer Predator Helios Neo 16": "assets/images/laptop-007.webp", "ASUS ROG Strix G16": "assets/images/laptop-008.webp", "HP Victus 16": "assets/images/laptop-009.webp", "HP OMEN 16": "assets/images/laptop-010.webp", "Acer Swift X 14": "assets/images/laptop-011.webp", "MSI Prestige 14": "assets/images/laptop-012.webp", "MSI Thin 15": "assets/images/laptop-013.webp", "Lenovo LOQ 15": "assets/images/laptop-014.webp", "Apple MacBook Pro 14 M3 Pro": "assets/images/laptop-015.webp", "Acer Nitro V 15": "assets/images/laptop-016.webp", "ASUS TUF Gaming A15": "assets/images/laptop-017.webp", "Apple MacBook Air M3": "assets/images/laptop-018.webp", "Dell G15": "assets/images/laptop-019.webp", "Lenovo Yoga Slim 7": "assets/images/laptop-020.webp", "Lenovo ThinkPad L14 Gen 4": "assets/images/laptop-021.webp", "ASUS ExpertBook B1": "assets/images/laptop-022.webp", "ASUS Zenbook S 13 OLED": "assets/images/laptop-023.webp", "Acer TravelMate P2": "assets/images/laptop-024.webp", "Lenovo ThinkPad T14 Gen 4": "assets/images/laptop-025.webp", "Acer Swift Go 14": "assets/images/laptop-026.webp", "HP EliteBook 840 G10": "assets/images/laptop-027.webp", "Huawei MateBook 14": "assets/images/laptop-028.webp", "Dell Latitude 5440": "assets/images/laptop-029.webp", "Huawei MateBook D 14": "assets/images/laptop-030.webp", "Samsung Galaxy Book3 Pro": "assets/images/laptop-031.webp", "ASUS Vivobook 14": "assets/images/laptop-032.webp", "Lenovo IdeaPad Slim 5": "assets/images/laptop-033.webp", "HP Envy x360 14": "assets/images/laptop-034.webp", "MSI Modern 14": "assets/images/laptop-035.webp", "Acer Aspire 5": "assets/images/laptop-036.webp", "Samsung Galaxy Book4": "assets/images/laptop-037.webp", "Dell XPS 13": "assets/images/laptop-038.webp", "HP Pavilion 14": "assets/images/laptop-039.webp", "Axioo MyBook 14": "assets/images/laptop-040.webp", "HP ProBook 440 G10": "assets/images/laptop-041.webp", "Lenovo ThinkPad E14 Gen 5": "assets/images/laptop-042.webp", "Dell Inspiron 14": "assets/images/laptop-043.webp", "Apple MacBook Air M2": "assets/images/laptop-044.webp", "Acer Aspire Lite 14": "assets/images/laptop-045.webp", "ASUS Vivobook Go 14": "assets/images/laptop-046.webp", "Lenovo IdeaPad Slim 3": "assets/images/laptop-047.webp", "Dell Inspiron 15": "assets/images/laptop-048.webp", "Axioo Hype 5": "assets/images/laptop-049.webp"};
-const BR=["Lenovo","ASUS","Acer","HP","Dell","MSI","Apple","Samsung","Huawei","Axioo"];
-L.forEach(l=>{l.cat=l[10];l.brand=BR.find(x=>l[0].startsWith(x+" "));l.series=l[0].split(" ")[1]});
 // Pengali bobot per tujuan penggunaan
 const PU={"Microsoft Office":[1,1,1,1,.6,1.3,1.2,1],"Microsoft Excel":[1,1.2,1.4,1,.6,1,1,1],"Programming":[1,1.3,1.4,1.2,.7,1,1,1],"SolidWorks":[1,1.4,1.4,1.1,2,.7,.7,1],"Desain/Editing":[1,1.3,1.3,1.2,1.6,.8,.8,1],"Lainnya":[1,1,1,1,1,1,1,1]};
 const DEF_PURP=["Microsoft Office","Microsoft Excel"];
-
-const $=id=>document.getElementById(id);
-const f=(x,d=1)=>Number(x).toFixed(d).replace(".",",");
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const img=(l,alt=true)=>`<img src="${IMG[l[0]]}" alt="${alt?esc(l[0]):""}" loading="lazy" decoding="async">`;
-const pad2=n=>String(n).padStart(2,"0");
-
-/* ---------- Perhitungan ---------- */
-function eig(M){const n=M.length;let v=Array(n).fill(1/n);
-  for(let t=0;t<200;t++){const y=M.map(r=>r.reduce((s,a,j)=>s+a*v[j],0)),s=y.reduce((a,b)=>a+b);v=y.map(x=>x/s)}
-  const y=M.map(r=>r.reduce((s,a,j)=>s+a*v[j],0)),lam=y.reduce((s,a,i)=>s+a/v[i],0)/n;
-  return{w:v,cr:(lam-n)/(n-1)/1.41}}
-const A=eig(G),W0=A.w;
-
-function topsis(list,w){
-  const X=list.map(l=>[l[1],l[2],l[3],l[4],l[5],l[6],l[7],l[8]]),n=8,nr=Array(n).fill(0);
-  X.forEach(r=>r.forEach((v,j)=>nr[j]+=v*v));
-  const R=X.map(r=>r.map((v,j)=>v/Math.sqrt(nr[j]))),V=R.map(r=>r.map((v,j)=>v*w[j]));
-  const ip=[],im=[];
-  for(let j=0;j<n;j++){const c=V.map(r=>r[j]);ip[j]=COST[j]?Math.min(...c):Math.max(...c);im[j]=COST[j]?Math.max(...c):Math.min(...c)}
-  const rows=list.map((l,i)=>{let dp=0,dn=0;V[i].forEach((v,j)=>{dp+=(v-ip[j])**2;dn+=(v-im[j])**2});dp=Math.sqrt(dp);dn=Math.sqrt(dn);
-    return{l,V:V[i],dp,dn,s:dn/((dp+dn)||1),rel:V[i].map((v,j)=>Math.abs(v-im[j])/(Math.abs(ip[j]-im[j])||1)*w[j])}});
-  return{rows,ip,im}}
 
 let purp=new Set(DEF_PURP),last=null;const cmp=new Set();
 function weights(){const p=[...purp],use=p.length?p:["Lainnya"],m=Array(8).fill(0);
@@ -117,7 +35,7 @@ function search(){
     tops();return}
   const w=weights(),T=topsis(list,w);T.rows.sort((a,b)=>b.s-a.s);last={T,w};
   const t=T.rows[0],l=t.l;
-  $("res").innerHTML=`<article class="winner rise">
+  $("res").innerHTML=`<article class="winner rise" data-n="${esc(l[0])}" data-cursor="Detail" tabindex="0" role="button" aria-label="Lihat spesifikasi ${esc(l[0])}">
       <div class="winner-top"><span class="tag">Peringkat 01</span><span>${list.length} laptop lolos syarat</span></div>
       <div class="winner-txt">
         <h3>${esc(l[0])}</h3>
@@ -127,7 +45,7 @@ function search(){
       </div>
       <div class="winner-img">${img(l)}</div>
     </article>
-    <ol class="runners stagger">${T.rows.slice(1,6).map((r,i)=>`<li style="--k:${i}">
+    <ol class="runners stagger">${T.rows.slice(1,6).map((r,i)=>`<li style="--k:${i}" data-n="${esc(r.l[0])}" data-cursor="Detail" tabindex="0" role="button">
       <span class="rn">${pad2(i+2)}</span><div class="th">${img(r.l,false)}</div>
       <div><b>${esc(r.l[0])}</b><small>Rp${f(r.l[1])} jt · ${r.l[3]} GB · ${f(r.l[7],2)} kg</small></div>
       <div class="score">${f(r.s,4)}<div class="meter"><i style="--w:${(r.s/t.s*100).toFixed(1)}%"></i></div></div></li>`).join("")}</ol>
@@ -152,19 +70,20 @@ let scores={},showAll=false;
 function renderCatalog(){
   const S=topsis(L,weights()).rows.sort((a,b)=>b.s-a.s);S.forEach((r,i)=>r.rank=i+1);
   scores=Object.fromEntries(S.map(r=>[r.l[0],r.s]));
+  rankOf=Object.fromEntries(S.map(r=>[r.l[0],r.rank]));
   const q=$("q").value.trim().toLowerCase(),fb=$("fb").value,fs=$("fs").value,fk=$("fk").value,fr=+$("fr").value,fp=+$("fp").value;
   const rows=S.filter(({l})=>l[0].toLowerCase().includes(q)&&(!fb||l.brand===fb)&&(!fs||l.series===fs)&&(!fk||l.cat===fk)&&l[3]>=fr&&l[1]<=fp);
   const shown=showAll?rows:rows.slice(0,12);
   $("more").hidden=showAll||rows.length<=12;
   $("moreTxt").textContent=$("moreTxt").dataset.t=`Tampilkan semua ${rows.length}`;
   $("tb").innerHTML=rows.length?shown.map((r,i)=>{const l=r.l,on=cmp.has(l[0]);
-    return`<article class="card${on?" on":""}" style="--k:${Math.min(i,10)}">
+    return`<article class="card${on?" on":""}" style="--k:${Math.min(i,10)}" data-n="${esc(l[0])}" data-cursor="Detail" tabindex="0">
       <div class="card-img"><span class="card-rank">#${pad2(r.rank)}</span>${img(l)}</div>
       <div class="card-tags"><span>${l.brand}</span><span>${l.cat}</span></div>
       <h3>${esc(l[0].slice(l.brand.length+1))}</h3>
       <p class="card-spec">${l[3]} GB · ${l[4]>=1024?"1 TB":l[4]+" GB"} · ${f(l[7],2)} kg · ${l[6]} jam</p>
       <div class="card-foot"><div class="price"><small>Rp</small>${f(l[1])}<small> jt</small></div><div class="sc">Skor<b>${f(r.s,2)}</b></div></div>
-      <button type="button" class="pill ${on?"pill-ink":"pill-ghost"} cmpbtn" data-n="${esc(l[0])}" aria-pressed="${on}">${on?"Dipilih":"Bandingkan"}</button>
+      <button type="button" class="pill ${on?"pill-ink":"pill-ghost"} cmpbtn" data-cursor="Pilih" data-n="${esc(l[0])}" aria-pressed="${on}">${on?"Dipilih":"Bandingkan"}</button>
     </article>`}).join(""):`<div class="empty"><p class="label">Kosong</p><h3>Tidak ada yang cocok</h3><p>Coba longgarkan filter di atas.</p></div>`;
   $("cnt").textContent=`${rows.length} dari ${L.length} model`;
   renderCompare()}
@@ -196,6 +115,40 @@ let qt;
 $("q").addEventListener("input",()=>{clearTimeout(qt);qt=setTimeout(renderCatalog,180)});
 ["fs","fk","fr","fp"].forEach(i=>$(i).addEventListener("change",renderCatalog));
 $("fb").addEventListener("change",()=>{fillSeries();renderCatalog()});
+
+/* ---------- Panel spesifikasi ---------- */
+const spec=$("spec"),sb=$("specBody");let lastFocus=null,rankOf={};
+function openSpec(n){
+  const l=L.find(x=>x[0]===n);if(!l)return;const s=SPEC[n]||{};
+  const host=s.url?new URL(s.url).hostname.replace(/^www\./,""):"";
+  const R=[["Prosesor",s.cpu],["Grafis",s.gpu],["Layar",s.scr],["RAM",`${l[3]} GB`],["Penyimpanan",`SSD ${l[4]>=1024?"1 TB":l[4]+" GB"}`],
+    ["Port",s.port],["Konektivitas",s.net],["Baterai",`${s.bat?s.bat+" · ":""}sekitar ${l[6]} jam pemakaian`],["Berat",`${f(l[7],2)} kg`],
+    ["Sistem operasi",s.os],["Upgrade",l[9]],["Garansi",`${l[8]} tahun`],["Lainnya",s.more]].filter(r=>r[1]);
+  const sc=scores[n];
+  sb.innerHTML=`<div class="spec-hero"><div class="spec-img">${img(l)}</div>
+      <div class="spec-tags"><span>${l.brand}</span><span>${l.cat}</span>${rankOf[n]?`<span>Peringkat #${pad2(rankOf[n])}</span>`:""}</div>
+      <h2 id="specTitle" class="spec-title">${esc(l[0])}</h2></div>
+    <div class="spec-kpi">
+      <div><small>Harga kisaran</small><b>Rp${f(l[1])}<em> jt</em></b></div>
+      <div><small>Skor TOPSIS</small><b>${sc!=null?f(sc,4):"–"}</b></div>
+      <div><small>Skor prosesor</small><b>${l[2]}<em>/100</em></b></div>
+      <div><small>Skor GPU</small><b>${l[5]}<em>/100</em></b></div></div>
+    <dl class="spec-list">${R.map((r,i)=>`<div style="--i:${i}"><dt>${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join("")}</dl>
+    <p class="spec-note">Konfigurasi umum yang beredar di pasaran, diringkas dari halaman resmi produsen. Detail bisa berbeda per varian atau SKU, jadi cek lagi sebelum membeli.</p>
+    ${s.url?`<a class="spec-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" data-cursor="Buka">
+      <span><small>Situs resmi produk</small><b>${esc(host)}</b></span><span class="spec-arrow" aria-hidden="true">↗</span></a>`:""}`;
+  sb.scrollTop=0;lastFocus=document.activeElement;
+  spec.inert=false;spec.setAttribute("aria-hidden","false");spec.classList.add("open");window.spkLock&&window.spkLock(true);
+  setTimeout(()=>$("specClose").focus({preventScroll:true}),60)}
+function closeSpec(){if(!spec.classList.contains("open"))return;
+  spec.classList.remove("open");spec.setAttribute("aria-hidden","true");spec.inert=true;window.spkLock&&window.spkLock(false);
+  if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true})}
+spec.addEventListener("click",e=>{if(e.target.closest("[data-close]"))closeSpec()});
+addEventListener("keydown",e=>{if(e.key==="Escape")closeSpec()});
+function bindOpen(root){
+  root.addEventListener("click",e=>{if(e.target.closest(".cmpbtn,a"))return;const t=e.target.closest("[data-n]");if(t&&!t.classList.contains("cmpbtn"))openSpec(t.dataset.n)});
+  root.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const t=e.target;if(t.matches&&t.matches("[data-n]:not(.cmpbtn)")){e.preventDefault();openSpec(t.dataset.n)}})}
+bindOpen($("tb"));bindOpen($("res"));
 
 /* ---------- AHP & survei ---------- */
 const order=K.map((k,i)=>[k,W0[i]]).sort((a,b)=>b[1]-a[1]),mxw=order[0][1];
@@ -238,16 +191,6 @@ const mWords=[...document.querySelectorAll("#manifesto .w")];
 
 const fw=$("footWord");fw.innerHTML=[...fw.textContent].map((c,i)=>`<span style="--k:${i}" aria-hidden="true">${c}</span>`).join("");
 $("year").textContent="© "+new Date().getFullYear();
-
-/* ---------- Menu ---------- */
-const menu=$("menu"),mb=$("menuBtn");
-function setMenu(open){
-  menu.classList.toggle("open",open);menu.inert=!open;mb.setAttribute("aria-expanded",open);
-  const t=open?"Tutup":"Menu";$("menuTxt").textContent=t;$("menuTxt").dataset.t=t;
-  document.body.style.overflow=open?"hidden":""}
-mb.addEventListener("click",()=>setMenu(!menu.classList.contains("open")));
-menu.addEventListener("click",e=>{if(e.target.closest("a"))setMenu(false)});
-addEventListener("keydown",e=>{if(e.key==="Escape"&&menu.classList.contains("open")){setMenu(false);mb.focus()}});
 
 /* ---------- Muncul saat di-scroll ---------- */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;t.classList.add("in");

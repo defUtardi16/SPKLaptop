@@ -27,7 +27,7 @@
     <span class="roll"><span id="menuTxt" data-t="Menu">Menu</span></span><i class="dots" aria-hidden="true"></i>
   </button>
   <div class="top-r">
-    <span class="pill pill-white hide-sm">AHP–TOPSIS</span>
+    <a class="pill pill-white hide-sm" href="metode.html"><span class="roll"><span data-t="Cara kerjanya">AHP–TOPSIS</span></span></a>
     <a class="pill pill-lime" href="#rekomendasi"><span class="roll"><span data-t="Cari laptop">Cari laptop</span></span></a>
   </div>
 </header>
@@ -39,6 +39,7 @@
     <li style="--i:2"><a href="#ahp"><small>03</small>Bobot AHP</a></li>
     <li style="--i:3"><a href="#topsis"><small>04</small>Hitungan TOPSIS</a></li>
     <li style="--i:4"><a href="#survei"><small>05</small>Survei</a></li>
+    <li style="--i:5"><a href="metode.html"><small>06</small>Simulasi metode</a></li>
   </ul>
   <div class="menu-foot"><span>Sistem pendukung keputusan</span><span>Teknik Industri</span></div>
 </nav>
@@ -106,6 +107,7 @@
         </div>
       </article>
     </div>
+    <div class="process-cta"><a class="pill pill-lime pill-lg" href="metode.html"><span class="roll"><span data-t="Lihat simulasinya">Lihat simulasi AHP–TOPSIS</span></span><span class="arr" aria-hidden="true">→</span></a></div>
   </section>
 
   <section class="sec light" id="rekomendasi">
@@ -227,7 +229,7 @@
 
 <footer class="foot">
   <div class="foot-top">
-    <p>Data laptop di situs ini adalah contoh dengan harga dan skor perkiraan. Perbarui data di <code>assets/js/app.js</code> dengan harga pasar terbaru sebelum dipakai untuk membeli.</p>
+    <p>Data laptop di situs ini adalah contoh dengan harga dan skor perkiraan. Perbarui data di <code>assets/js/data.js</code> dan <code>assets/js/specs.js</code> dengan harga pasar terbaru sebelum dipakai untuk membeli.</p>
     <p>AHP–TOPSIS<br>8 kriteria<br>49 alternatif</p>
     <p><a class="pill pill-white" href="#top"><span class="roll"><span data-t="Kembali ke atas">Kembali ke atas</span></span></a></p>
   </div>
@@ -241,6 +243,18 @@
   <button class="pill pill-white" type="button" id="trayClear">Hapus</button>
 </div>
 
+<div class="spec" id="spec" aria-hidden="true" inert>
+  <div class="spec-scrim" data-close></div>
+  <aside class="spec-panel" role="dialog" aria-modal="true" aria-labelledby="specTitle">
+    <div class="spec-head"><span class="label" id="specKick">Spesifikasi lengkap</span>
+      <button class="pill pill-white" type="button" data-close id="specClose"><span class="roll"><span data-t="Tutup">Tutup</span></span><i class="x" aria-hidden="true"></i></button></div>
+    <div class="spec-body" id="specBody"></div>
+  </aside>
+</div>
+
+<script src="assets/js/data.js" defer></script>
+<script src="assets/js/specs.js" defer></script>
+<script src="assets/js/fx.js" defer></script>
 <script src="assets/js/app.js" defer></script>
 </body>
 </html>
