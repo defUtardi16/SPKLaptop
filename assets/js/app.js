@@ -1,4 +1,7 @@
-
+/* SPK Pemilihan Laptop - AHP & TOPSIS */
+(()=>{
+"use strict";
+/* ---------- Data ---------- */
 const K=["Harga","Prosesor","RAM","Penyimpanan","GPU","Baterai","Berat","Garansi"],COST=[1,0,0,0,0,0,1,0];
 const G=[[1,0.599,0.569,0.494,0.582,0.898,1.597,1.082],[1.671,1,0.831,1.318,1.1,1.184,1.553,1.87],[1.758,1.204,1,2.035,1.076,1.615,2.19,1.274],[2.025,0.759,0.491,1,0.929,1.364,1.225,1.318],[1.719,0.909,0.929,1.076,1,1.204,1.526,1.435],[1.113,0.845,0.619,0.733,0.831,1,1,1.326],[0.626,0.644,0.457,0.816,0.655,1,1,0.849],[0.924,0.535,0.785,0.759,0.697,0.754,1.177,1]];
 // [nama, harga jt, prosesor, RAM, SSD, GPU, baterai, berat, garansi, upgrade, warna]
@@ -54,71 +57,240 @@ const L=[
 ["Axioo Hype 5",6.9,54,8,256,18,8,1.5,1,"RAM & SSD bisa upgrade","Reguler"],
 ["Axioo MyBook 14",7.9,56,16,512,18,8,1.4,1,"RAM & SSD bisa upgrade","Reguler"]];
 const IMG={"Lenovo Legion 5": "assets/images/laptop-001.webp", "ASUS Zenbook 14 OLED": "assets/images/laptop-002.webp", "Lenovo Legion Pro 5": "assets/images/laptop-003.webp", "Lenovo ThinkPad X1 Carbon Gen 11": "assets/images/laptop-004.webp", "ASUS ROG Zephyrus G14": "assets/images/laptop-005.webp", "MSI Katana 15": "assets/images/laptop-006.webp", "Acer Predator Helios Neo 16": "assets/images/laptop-007.webp", "ASUS ROG Strix G16": "assets/images/laptop-008.webp", "HP Victus 16": "assets/images/laptop-009.webp", "HP OMEN 16": "assets/images/laptop-010.webp", "Acer Swift X 14": "assets/images/laptop-011.webp", "MSI Prestige 14": "assets/images/laptop-012.webp", "MSI Thin 15": "assets/images/laptop-013.webp", "Lenovo LOQ 15": "assets/images/laptop-014.webp", "Apple MacBook Pro 14 M3 Pro": "assets/images/laptop-015.webp", "Acer Nitro V 15": "assets/images/laptop-016.webp", "ASUS TUF Gaming A15": "assets/images/laptop-017.webp", "Apple MacBook Air M3": "assets/images/laptop-018.webp", "Dell G15": "assets/images/laptop-019.webp", "Lenovo Yoga Slim 7": "assets/images/laptop-020.webp", "Lenovo ThinkPad L14 Gen 4": "assets/images/laptop-021.webp", "ASUS ExpertBook B1": "assets/images/laptop-022.webp", "ASUS Zenbook S 13 OLED": "assets/images/laptop-023.webp", "Acer TravelMate P2": "assets/images/laptop-024.webp", "Lenovo ThinkPad T14 Gen 4": "assets/images/laptop-025.webp", "Acer Swift Go 14": "assets/images/laptop-026.webp", "HP EliteBook 840 G10": "assets/images/laptop-027.webp", "Huawei MateBook 14": "assets/images/laptop-028.webp", "Dell Latitude 5440": "assets/images/laptop-029.webp", "Huawei MateBook D 14": "assets/images/laptop-030.webp", "Samsung Galaxy Book3 Pro": "assets/images/laptop-031.webp", "ASUS Vivobook 14": "assets/images/laptop-032.webp", "Lenovo IdeaPad Slim 5": "assets/images/laptop-033.webp", "HP Envy x360 14": "assets/images/laptop-034.webp", "MSI Modern 14": "assets/images/laptop-035.webp", "Acer Aspire 5": "assets/images/laptop-036.webp", "Samsung Galaxy Book4": "assets/images/laptop-037.webp", "Dell XPS 13": "assets/images/laptop-038.webp", "HP Pavilion 14": "assets/images/laptop-039.webp", "Axioo MyBook 14": "assets/images/laptop-040.webp", "HP ProBook 440 G10": "assets/images/laptop-041.webp", "Lenovo ThinkPad E14 Gen 5": "assets/images/laptop-042.webp", "Dell Inspiron 14": "assets/images/laptop-043.webp", "Apple MacBook Air M2": "assets/images/laptop-044.webp", "Acer Aspire Lite 14": "assets/images/laptop-045.webp", "ASUS Vivobook Go 14": "assets/images/laptop-046.webp", "Lenovo IdeaPad Slim 3": "assets/images/laptop-047.webp", "Dell Inspiron 15": "assets/images/laptop-048.webp", "Axioo Hype 5": "assets/images/laptop-049.webp"};
-const pic=l=>IMG[l[0]]?`<img src="${IMG[l[0]]}" alt="${l[0]}" loading="lazy">`:svg(l[10]);
 const BR=["Lenovo","ASUS","Acer","HP","Dell","MSI","Apple","Samsung","Huawei","Axioo"];
-const BC={Lenovo:"#e11d48",ASUS:"#0ea5e9",Acer:"#22c55e",HP:"#3b82f6",Dell:"#06b6d4",MSI:"#ef4444",Apple:"#64748b",Samsung:"#6366f1",Huawei:"#f97316",Axioo:"#a855f7"};
-L.forEach(l=>{const b=BR.find(x=>l[0].startsWith(x+" "));l[11]=l[10];l[10]=BC[b];l[12]=b;l[13]=l[0].split(" ")[1]});
+L.forEach(l=>{l.cat=l[10];l.brand=BR.find(x=>l[0].startsWith(x+" "));l.series=l[0].split(" ")[1]});
+// Pengali bobot per tujuan penggunaan
 const PU={"Microsoft Office":[1,1,1,1,.6,1.3,1.2,1],"Microsoft Excel":[1,1.2,1.4,1,.6,1,1,1],"Programming":[1,1.3,1.4,1.2,.7,1,1,1],"SolidWorks":[1,1.4,1.4,1.1,2,.7,.7,1],"Desain/Editing":[1,1.3,1.3,1.2,1.6,.8,.8,1],"Lainnya":[1,1,1,1,1,1,1,1]};
-const $=i=>document.getElementById(i),f=(x,d=1)=>Number(x).toFixed(d).replace(".",",");
-function eig(M){const n=M.length;let v=Array(n).fill(1/n);for(let t=0;t<200;t++){const y=M.map(r=>r.reduce((s,a,j)=>s+a*v[j],0)),s=y.reduce((a,b)=>a+b);v=y.map(x=>x/s)}
-const y=M.map(r=>r.reduce((s,a,j)=>s+a*v[j],0)),l=y.reduce((s,a,i)=>s+a/v[i],0)/n;return{w:v,cr:(l-n)/(n-1)/1.41}}
+const DEF_PURP=["Microsoft Office","Microsoft Excel"];
+
+const $=id=>document.getElementById(id);
+const f=(x,d=1)=>Number(x).toFixed(d).replace(".",",");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const img=(l,alt=true)=>`<img src="${IMG[l[0]]}" alt="${alt?esc(l[0]):""}" loading="lazy" decoding="async">`;
+const pad2=n=>String(n).padStart(2,"0");
+
+/* ---------- Perhitungan ---------- */
+function eig(M){const n=M.length;let v=Array(n).fill(1/n);
+  for(let t=0;t<200;t++){const y=M.map(r=>r.reduce((s,a,j)=>s+a*v[j],0)),s=y.reduce((a,b)=>a+b);v=y.map(x=>x/s)}
+  const y=M.map(r=>r.reduce((s,a,j)=>s+a*v[j],0)),lam=y.reduce((s,a,i)=>s+a/v[i],0)/n;
+  return{w:v,cr:(lam-n)/(n-1)/1.41}}
 const A=eig(G),W0=A.w;
-let SID=0;
-function svg(c){const id="g"+(SID++);return`<svg viewBox="0 0 120 80" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="#1c1740"/></linearGradient><linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4e1f2"/><stop offset="1" stop-color="#a9a5c4"/></linearGradient></defs><path d="M22 7h76a4 4 0 0 1 4 4v47H18V11a4 4 0 0 1 4-4z" fill="#23233a"/><rect x="23" y="11" width="74" height="43" rx="2" fill="url(#${id})"/><rect x="30" y="19" width="26" height="4" rx="2" fill="#fff" opacity=".4"/><rect x="30" y="27" width="44" height="3" rx="1.5" fill="#fff" opacity=".22"/><rect x="30" y="33" width="36" height="3" rx="1.5" fill="#fff" opacity=".22"/><rect x="72" y="38" width="18" height="10" rx="2" fill="#fff" opacity=".18"/><path d="M23 54L58 11h39v3L68 54z" fill="#fff" opacity=".07"/><path d="M5 60h110l-7 11a3 3 0 0 1-3 2H15a3 3 0 0 1-3-2z" fill="url(#${id}b)"/><rect x="47" y="60" width="26" height="3.5" rx="1.7" fill="#8f8baf"/></svg>`}
-function topsis(list,w){const X=list.map(l=>[l[1],l[2],l[3],l[4],l[5],l[6],l[7],l[8]]),n=8;
-const nr=Array(n).fill(0);X.forEach(r=>r.forEach((v,j)=>nr[j]+=v*v));
-const R=X.map(r=>r.map((v,j)=>v/Math.sqrt(nr[j]))),V=R.map(r=>r.map((v,j)=>v*w[j]));
-const ip=[],im=[];for(let j=0;j<n;j++){const c=V.map(r=>r[j]);ip[j]=COST[j]?Math.min(...c):Math.max(...c);im[j]=COST[j]?Math.max(...c):Math.min(...c)}
-const out=list.map((l,i)=>{let dp=0,dn=0;V[i].forEach((v,j)=>{dp+=(v-ip[j])**2;dn+=(v-im[j])**2});dp=Math.sqrt(dp);dn=Math.sqrt(dn);
-return{l,R:R[i],V:V[i],dp,dn,s:dn/((dp+dn)||1),rel:V[i].map((v,j)=>Math.abs(v-im[j])/(Math.abs(ip[j]-im[j])||1)*w[j])}});
-return{rows:out,ip,im}}
-let purp=new Set(["Microsoft Office","Microsoft Excel"]),last=null,cmp=new Set();
-function weights(){const m=Array(8).fill(0);const p=[...purp];(p.length?p:["Lainnya"]).forEach(k=>PU[k].forEach((x,j)=>m[j]+=x/(p.length||1)));
-const w=W0.map((x,j)=>x*m[j]),s=w.reduce((a,b)=>a+b);return w.map(x=>x/s)}
-$("purp").innerHTML=Object.keys(PU).map(k=>`<label><input type="checkbox" value="${k}" ${purp.has(k)?"checked":""}>${k}</label>`).join("");
-$("purp").onchange=e=>{e.target.checked?purp.add(e.target.value):purp.delete(e.target.value)};
-function steps(n){$("steps").innerHTML=["Input Kebutuhan","Proses SPK","Hasil Rekomendasi"].map((t,i)=>`<span class="${i<n?"on":""}"><b>${i+1}</b> ${t}</span>`).join("<i></i>")}
-function search(){steps(3);const g=id=>+$(id).value;
-const list=L.filter(l=>l[1]<=g("bud")&&l[3]>=g("ram")&&l[4]>=g("ssd")&&l[7]<=g("brt")&&l[6]>=g("bat")&&l[8]>=g("gar")&&l[5]>=g("gpu"));
-$("nalt").textContent=list.length+" Laptop";
-if(list.length<2){last=null;$("res").innerHTML=`<div class="empty"><b>Hanya ${list.length} laptop yang cocok.</b><br>Longgarkan syarat minimum (misalnya RAM, berat, atau baterai) atau naikkan anggaran.</div>`;return}
-const w=weights(),T=topsis(list,w);last={T,w};T.rows.sort((a,b)=>b.s-a.s);
-const why=r=>{const c=r.rel.map((x,j)=>[x,j]).sort((a,b)=>b[0]-a[0]).slice(0,2).map(a=>K[a[1]].toLowerCase());return`Unggul di ${c[0]} dan ${c[1]}. ${r.l[9]}.`};
-const t=T.rows[0];
-$("res").innerHTML=`<div class="hero"><span class="crown">♛ Peringkat 1</span><div class="hp">${pic(t.l)}</div><div><h3>${t.l[0]}</h3><small style="color:var(--mut)">Nilai Preferensi (Vᵢ)</small><br><span class="v">${f(t.s,4)}</span> <span class="badge">👍 Rekomendasi Terbaik</span><div class="why">Rp${f(t.l[1])} jt · ${t.l[3]} GB RAM · ${t.l[4]} GB SSD · ${f(t.l[7],2)} kg. ${why(t)}</div></div></div>
-<div class="tw"><table><thead><tr><th>Peringkat</th><th>Alternatif Laptop</th><th class="r">Nilai Vᵢ</th></tr></thead><tbody>${T.rows.slice(1,6).map((r,i)=>`<tr><td><span class="rk">${i+2}</span></td><td><div style="display:flex;gap:10px;align-items:center"><div class="th">${pic(r.l)}</div><div><b>${r.l[0]}</b><div class="why" style="margin:0">Rp${f(r.l[1])} jt · ${r.l[3]} GB · ${f(r.l[7],2)} kg</div></div></div></td><td class="r n" style="min-width:130px">${f(r.s,4)}<div class="bar" style="margin-top:5px"><i style="width:${r.s*100}%"></i></div></td></tr>`).join("")}</tbody></table></div>`;
-tops()}
-$("go").onclick=()=>{steps(2);setTimeout(search,350)};
-$("reset").onclick=()=>{["bud","ram","gpu","ssd","brt","bat","gar"].forEach(i=>$(i).selectedIndex=$(i).querySelector("[selected]")?[...$(i).options].findIndex(o=>o.hasAttribute("selected")):0);purp=new Set(["Microsoft Office","Microsoft Excel"]);document.querySelectorAll("#purp input").forEach(c=>c.checked=purp.has(c.value));steps(1);search();steps(1)};
-// Data alternatif
+
+function topsis(list,w){
+  const X=list.map(l=>[l[1],l[2],l[3],l[4],l[5],l[6],l[7],l[8]]),n=8,nr=Array(n).fill(0);
+  X.forEach(r=>r.forEach((v,j)=>nr[j]+=v*v));
+  const R=X.map(r=>r.map((v,j)=>v/Math.sqrt(nr[j]))),V=R.map(r=>r.map((v,j)=>v*w[j]));
+  const ip=[],im=[];
+  for(let j=0;j<n;j++){const c=V.map(r=>r[j]);ip[j]=COST[j]?Math.min(...c):Math.max(...c);im[j]=COST[j]?Math.max(...c):Math.min(...c)}
+  const rows=list.map((l,i)=>{let dp=0,dn=0;V[i].forEach((v,j)=>{dp+=(v-ip[j])**2;dn+=(v-im[j])**2});dp=Math.sqrt(dp);dn=Math.sqrt(dn);
+    return{l,V:V[i],dp,dn,s:dn/((dp+dn)||1),rel:V[i].map((v,j)=>Math.abs(v-im[j])/(Math.abs(ip[j]-im[j])||1)*w[j])}});
+  return{rows,ip,im}}
+
+let purp=new Set(DEF_PURP),last=null;const cmp=new Set();
+function weights(){const p=[...purp],use=p.length?p:["Lainnya"],m=Array(8).fill(0);
+  use.forEach(k=>PU[k].forEach((x,j)=>m[j]+=x/use.length));
+  const w=W0.map((x,j)=>x*m[j]),s=w.reduce((a,b)=>a+b);return w.map(x=>x/s)}
+
+/* ---------- Animasi kecil ---------- */
+function countUp(el,to,dec=0,dur=1100){
+  if(RM){el.textContent=f(to,dec);return}
+  const t0=performance.now();
+  const step=t=>{const p=Math.min((t-t0)/dur,1),e=1-Math.pow(1-p,3);el.textContent=f(to*e,dec);if(p<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step)}
+
+/* ---------- Rekomendasi ---------- */
+$("bud").innerHTML=[8,10,12,15,20,25,30].map(v=>`<label class="chip"><input type="radio" name="bud" value="${v}"${v===20?" checked":""}><span>Rp${v} jt</span></label>`).join("");
+$("purp").innerHTML=Object.keys(PU).map(k=>`<label class="chip"><input type="checkbox" value="${k}"${purp.has(k)?" checked":""}><span>${k}</span></label>`).join("");
+const readPurp=()=>{purp=new Set([...document.querySelectorAll("#purp input:checked")].map(c=>c.value))};
+$("purp").addEventListener("change",readPurp);
+
+function why(r){const c=r.rel.map((x,j)=>[x,j]).sort((a,b)=>b[0]-a[0]).slice(0,2).map(a=>K[a[1]].toLowerCase());
+  return`Unggul di ${c[0]} dan ${c[1]}. ${r.l[9]}.`}
+
+function search(){
+  const g=id=>+$(id).value,bud=+document.querySelector("input[name=bud]:checked").value;
+  const list=L.filter(l=>l[1]<=bud&&l[3]>=g("ram")&&l[4]>=g("ssd")&&l[7]<=g("brt")&&l[6]>=g("bat")&&l[8]>=g("gar")&&l[5]>=g("gpu"));
+  if(list.length<2){
+    last=null;
+    $("res").innerHTML=`<div class="empty rise"><p class="label">Hasil</p><h3>Hanya ${list.length} laptop yang cocok</h3><p>Longgarkan syarat minimum, misalnya RAM, berat, atau baterai, atau naikkan anggaranmu.</p></div>`;
+    tops();return}
+  const w=weights(),T=topsis(list,w);T.rows.sort((a,b)=>b.s-a.s);last={T,w};
+  const t=T.rows[0],l=t.l;
+  $("res").innerHTML=`<article class="winner rise">
+      <div class="winner-top"><span class="tag">Peringkat 01</span><span>${list.length} laptop lolos syarat</span></div>
+      <div class="winner-txt">
+        <h3>${esc(l[0])}</h3>
+        <div><span class="vi" id="vi">${f(t.s,4)}</span><p class="vi-l">Nilai preferensi V<sub>i</sub></p></div>
+        <p class="specs">Rp${f(l[1])} jt · ${l[3]} GB RAM · ${l[4]>=1024?"1 TB":l[4]+" GB"} SSD · ${f(l[7],2)} kg · ${l[6]} jam</p>
+        <p class="why">${why(t)}</p>
+      </div>
+      <div class="winner-img">${img(l)}</div>
+    </article>
+    <ol class="runners stagger">${T.rows.slice(1,6).map((r,i)=>`<li style="--k:${i}">
+      <span class="rn">${pad2(i+2)}</span><div class="th">${img(r.l,false)}</div>
+      <div><b>${esc(r.l[0])}</b><small>Rp${f(r.l[1])} jt · ${r.l[3]} GB · ${f(r.l[7],2)} kg</small></div>
+      <div class="score">${f(r.s,4)}<div class="meter"><i style="--w:${(r.s/t.s*100).toFixed(1)}%"></i></div></div></li>`).join("")}</ol>
+    <div class="meta-row"><span>AHP–TOPSIS · 8 kriteria</span><a href="#topsis">Lihat perhitungannya →</a></div>`;
+  countUp($("vi"),t.s,4);
+  tops()}
+
+$("form").addEventListener("submit",e=>{
+  e.preventDefault();readPurp();
+  const b=$("go"),r=$("res");b.classList.add("busy");r.classList.add("busy");
+  setTimeout(()=>{search();renderCatalog();r.classList.remove("busy");b.classList.remove("busy");
+    if(innerWidth<900)r.scrollIntoView({behavior:RM?"auto":"smooth",block:"start"})},RM?0:480)});
+$("form").addEventListener("reset",()=>setTimeout(()=>{readPurp();search();renderCatalog()},0));
+
+/* ---------- Katalog ---------- */
 $("fb").innerHTML='<option value="">Semua merek</option>'+BR.map(b=>`<option>${b}</option>`).join("");
-$("fk").innerHTML='<option value="">Semua kategori</option>'+[...new Set(L.map(l=>l[11]))].map(k=>`<option>${k}</option>`).join("");
-function fillSeries(){const b=$("fb").value;$("fs").innerHTML='<option value="">Semua seri</option>'+[...new Set(L.filter(l=>!b||l[12]==b).map(l=>l[13]))].map(x=>`<option>${x}</option>`).join("")}
+$("fk").innerHTML='<option value="">Semua kategori</option>'+[...new Set(L.map(l=>l.cat))].map(k=>`<option>${k}</option>`).join("");
+function fillSeries(){const b=$("fb").value;
+  $("fs").innerHTML='<option value="">Semua seri</option>'+[...new Set(L.filter(l=>!b||l.brand===b).map(l=>l.series))].map(x=>`<option>${x}</option>`).join("")}
 fillSeries();
-function alt(){const w=weights(),q=$("q").value.toLowerCase();const S=topsis(L,w).rows;const sc=Object.fromEntries(S.map(r=>[r.l[0],r.s]));
-const mx=Math.max(...S.map(r=>r.s)),mn=Math.min(...S.map(r=>r.s));
-const rows=S.filter(r=>r.l[0].toLowerCase().includes(q)&&(!$("fb").value||r.l[12]==$("fb").value)&&(!$("fs").value||r.l[13]==$("fs").value)&&(!$("fk").value||r.l[11]==$("fk").value)&&r.l[3]>=+$("fr").value&&r.l[1]<=+$("fp").value).sort((a,b)=>b.s-a.s);
-$("tb").innerHTML=rows.length?rows.map(r=>{const l=r.l,p=Math.round(r.s*100);return`<tr><td><div style="display:flex;gap:10px;align-items:center"><div class="th">${pic(l)}</div><div><b>${l[0]}</b><div class="why" style="margin:0">${l[12]} · seri ${l[13]} · ${l[11]}</div></div></div></td><td><button class="cmpbtn ${cmp.has(l[0])?"on":""}" data-n="${l[0]}">${cmp.has(l[0])?"✓ Dipilih":"＋ Bandingkan"}</button></td><td class="r n">Rp${f(l[1])} jt</td><td class="r">${l[3]} GB</td><td class="r">${l[4]} GB</td><td class="r">${f(l[7],2)} kg</td><td class="r">${l[6]} jam</td><td><div class="ring" style="--p:${p}"><b>${p}</b></div></td></tr>`}).join(""):`<tr><td colspan="8" class="empty">Tidak ada laptop yang cocok dengan filter.</td></tr>`;
-$("cnt").textContent=`Menampilkan ${rows.length} dari ${L.length} model`;
-document.querySelectorAll(".cmpbtn").forEach(b=>b.onclick=()=>{const n=b.dataset.n;if(cmp.has(n))cmp.delete(n);else if(cmp.size<3)cmp.add(n);alt()});
-const C=L.filter(l=>cmp.has(l[0]));$("cmp").innerHTML=C.length>1?`<h2 style="margin-top:14px">Perbandingan</h2><div class="tw"><table><thead><tr><th>Kriteria</th>${C.map(c=>`<th class="r">${c[0]}</th>`).join("")}</tr></thead><tbody>${K.map((k,j)=>{const v=C.map(c=>c[j+1]),b=COST[j]?Math.min(...v):Math.max(...v);return`<tr><td>${k}</td>${v.map(x=>`<td class="r ${x==b?"best":""}">${f(x,x%1?2:0)}</td>`).join("")}</tr>`}).join("")}<tr><td>Skor TOPSIS</td>${C.map(c=>`<td class="r"><b>${f(sc[c[0]],4)}</b></td>`).join("")}</tr></tbody></table></div>`:"";}
-["q","fb","fs","fk","fr","fp"].forEach(i=>$(i).oninput=alt);
-$("fb").addEventListener("input",()=>{fillSeries();alt()});
-// AHP & survei
-const mxw=Math.max(...W0);$("wb").innerHTML=K.map((k,i)=>`<div class="w"><span>${k}</span><div class="bar"><i style="width:${W0[i]/mxw*100}%"></i></div><b>${f(W0[i]*100)}%</b></div>`).join("");
-$("cr").textContent=f(A.cr,3)+(A.cr<.1?" (konsisten)":" (perlu ditinjau)");
+let scores={},showAll=false;
+function renderCatalog(){
+  const S=topsis(L,weights()).rows.sort((a,b)=>b.s-a.s);S.forEach((r,i)=>r.rank=i+1);
+  scores=Object.fromEntries(S.map(r=>[r.l[0],r.s]));
+  const q=$("q").value.trim().toLowerCase(),fb=$("fb").value,fs=$("fs").value,fk=$("fk").value,fr=+$("fr").value,fp=+$("fp").value;
+  const rows=S.filter(({l})=>l[0].toLowerCase().includes(q)&&(!fb||l.brand===fb)&&(!fs||l.series===fs)&&(!fk||l.cat===fk)&&l[3]>=fr&&l[1]<=fp);
+  const shown=showAll?rows:rows.slice(0,12);
+  $("more").hidden=showAll||rows.length<=12;
+  $("moreTxt").textContent=$("moreTxt").dataset.t=`Tampilkan semua ${rows.length}`;
+  $("tb").innerHTML=rows.length?shown.map((r,i)=>{const l=r.l,on=cmp.has(l[0]);
+    return`<article class="card${on?" on":""}" style="--k:${Math.min(i,10)}">
+      <div class="card-img"><span class="card-rank">#${pad2(r.rank)}</span>${img(l)}</div>
+      <div class="card-tags"><span>${l.brand}</span><span>${l.cat}</span></div>
+      <h3>${esc(l[0].slice(l.brand.length+1))}</h3>
+      <p class="card-spec">${l[3]} GB · ${l[4]>=1024?"1 TB":l[4]+" GB"} · ${f(l[7],2)} kg · ${l[6]} jam</p>
+      <div class="card-foot"><div class="price"><small>Rp</small>${f(l[1])}<small> jt</small></div><div class="sc">Skor<b>${f(r.s,2)}</b></div></div>
+      <button type="button" class="pill ${on?"pill-ink":"pill-ghost"} cmpbtn" data-n="${esc(l[0])}" aria-pressed="${on}">${on?"Dipilih":"Bandingkan"}</button>
+    </article>`}).join(""):`<div class="empty"><p class="label">Kosong</p><h3>Tidak ada yang cocok</h3><p>Coba longgarkan filter di atas.</p></div>`;
+  $("cnt").textContent=`${rows.length} dari ${L.length} model`;
+  renderCompare()}
+
+function renderCompare(){
+  const C=L.filter(l=>cmp.has(l[0]));
+  $("trayTxt").textContent=`${cmp.size}/3 dipilih`;
+  $("tray").classList.toggle("show",cmp.size>0);
+  if(C.length<2){$("cmp").innerHTML="";return}
+  const rows=K.map((k,j)=>{const v=C.map(c=>c[j+1]),b=COST[j]?Math.min(...v):Math.max(...v);
+    return`<tr><td>${k}</td>${v.map(x=>`<td class="r${x===b?" best":""}">${f(x,x%1?2:0)}</td>`).join("")}</tr>`}).join("");
+  $("cmp").innerHTML=`<div class="cmp-panel rise"><div class="cmp-head"><p class="label">Perbandingan ${C.length} laptop</p><button type="button" class="pill pill-white" data-clear>Kosongkan</button></div>
+    <div class="tw"><table><thead><tr><th>Kriteria</th>${C.map(c=>`<th class="r">${esc(c[0])}</th>`).join("")}</tr></thead>
+    <tbody>${rows}<tr><td><b>Skor TOPSIS</b></td>${C.map(c=>`<td class="r"><b>${f(scores[c[0]],4)}</b></td>`).join("")}</tr></tbody></table></div></div>`}
+
+function clearCmp(){cmp.clear();document.querySelectorAll(".card.on").forEach(c=>{c.classList.remove("on");const b=c.querySelector(".cmpbtn");b.className="pill pill-ghost cmpbtn";b.textContent="Bandingkan";b.setAttribute("aria-pressed","false")});renderCompare()}
+$("tb").addEventListener("click",e=>{
+  const b=e.target.closest(".cmpbtn");if(!b)return;const n=b.dataset.n;
+  if(cmp.has(n))cmp.delete(n);
+  else if(cmp.size<3)cmp.add(n);
+  else{$("trayTxt").textContent="Maksimal 3";setTimeout(()=>$("trayTxt").textContent=`${cmp.size}/3 dipilih`,1400);return}
+  const on=cmp.has(n);b.closest(".card").classList.toggle("on",on);
+  b.className=`pill ${on?"pill-ink":"pill-ghost"} cmpbtn`;b.textContent=on?"Dipilih":"Bandingkan";b.setAttribute("aria-pressed",on);
+  renderCompare()});
+$("cmp").addEventListener("click",e=>{if(e.target.closest("[data-clear]"))clearCmp()});
+$("trayClear").addEventListener("click",clearCmp);
+$("more").addEventListener("click",()=>{showAll=true;renderCatalog()});
+let qt;
+$("q").addEventListener("input",()=>{clearTimeout(qt);qt=setTimeout(renderCatalog,180)});
+["fs","fk","fr","fp"].forEach(i=>$(i).addEventListener("change",renderCatalog));
+$("fb").addEventListener("change",()=>{fillSeries();renderCatalog()});
+
+/* ---------- AHP & survei ---------- */
+const order=K.map((k,i)=>[k,W0[i]]).sort((a,b)=>b[1]-a[1]),mxw=order[0][1];
+$("wb").innerHTML=order.map(([k,w],i)=>`<div class="wrow" style="--k:${i}"><span>${k}</span><div class="wbar"><i style="--w:${(w/mxw*100).toFixed(1)}%"></i></div><b>${f(w*100)}%</b></div>`).join("");
+$("cr").textContent=f(A.cr,3);
+$("crl").textContent="Rasio konsistensi · "+(A.cr<.1?"konsisten, di bawah 0,1":"perlu ditinjau");
 $("mx").innerHTML=`<table><thead><tr><th></th>${K.map(k=>`<th class="r">${k}</th>`).join("")}</tr></thead><tbody>${G.map((r,i)=>`<tr><td><b>${K[i]}</b></td>${r.map(v=>`<td class="r">${f(v,2)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
-const N=[["Rekomendasi otomatis",14],["Input anggaran",14],["Pilih prioritas",14],["Perbandingan spek",15],["Ranking laptop",15],["Detail spesifikasi",14],["Alasan rekomendasi",14],["Tampilan sederhana",15],["Akses lewat ponsel",15]];
-$("need").innerHTML=N.map(r=>`<div class="w" style="grid-template-columns:150px 1fr 44px"><span>${r[0]}</span><div class="bar"><i style="width:${r[1]/15*100}%"></i></div><b>${f(r[1]/15*100,0)}%</b></div>`).join("")+`<div class="note">Responden yang menjawab cukup membutuhkan sampai sangat membutuhkan.</div>`;
-// TOPSIS steps
-function tops(){if(!last){$("tp").innerHTML=`<div class="card empty">Jalankan "Cari Rekomendasi" dulu untuk melihat perhitungan.</div>`;return}
-const {T,w}=last,tb=(h,rows)=>`<div class="tw"><table><thead><tr><th>Alternatif</th>${h.map(x=>`<th class="r">${x}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
-const rw=fn=>T.rows.map(r=>`<tr><td>${r.l[0]}</td>${fn(r)}</tr>`).join("");
-$("tp").innerHTML=`<div class="card"><h2>1. Bobot kriteria (AHP disesuaikan tujuan)</h2>${tb(K,`<tr><td>Bobot</td>${w.map(x=>`<td class="r">${f(x,4)}</td>`).join("")}</tr>`)}</div>
-<div class="card" style="margin-top:14px"><h2>2. Matriks ternormalisasi terbobot (yᵢⱼ)</h2>${tb(K,rw(r=>r.V.map(v=>`<td class="r">${f(v,4)}</td>`).join("")))}<div class="note">Harga dan Berat adalah kriteria biaya, yang lain kriteria manfaat.</div></div>
-<div class="card" style="margin-top:14px"><h2>3. Solusi ideal</h2>${tb(K,`<tr><td>A⁺ (ideal positif)</td>${T.ip.map(v=>`<td class="r">${f(v,4)}</td>`).join("")}</tr><tr><td>A⁻ (ideal negatif)</td>${T.im.map(v=>`<td class="r">${f(v,4)}</td>`).join("")}</tr>`)}</div>
-<div class="card" style="margin-top:14px"><h2>4. Jarak dan nilai preferensi</h2>${tb(["D⁺","D⁻","Vᵢ","Peringkat"],T.rows.map((r,i)=>`<tr><td>${r.l[0]}</td><td class="r">${f(r.dp,4)}</td><td class="r">${f(r.dn,4)}</td><td class="r"><b>${f(r.s,4)}</b></td><td class="r">${i+1}</td></tr>`).join(""))}</div>`}
-// nav
-document.querySelectorAll("aside button").forEach(b=>b.onclick=()=>{document.querySelectorAll("aside button").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","true");["rek","alt","ahp","top","sur"].forEach(s=>$("v-"+s).classList.toggle("hide",s!=b.dataset.v));if(b.dataset.v=="alt")alt();if(b.dataset.v=="top")tops()});
-$("k1").textContent=L.length;$("k2").textContent=BR.length;$("k4").textContent=f(A.cr,3);
-search();steps(1);
+const N=[["Ranking laptop",15],["Perbandingan spek",15],["Tampilan sederhana",15],["Akses lewat ponsel",15],["Rekomendasi otomatis",14],["Input anggaran",14],["Pilih prioritas",14],["Detail spesifikasi",14],["Alasan rekomendasi",14]];
+$("need").innerHTML=N.map((r,i)=>`<div class="nrow" style="--k:${i}"><span>${r[0]}</span><div class="wbar"><i style="--w:${(r[1]/15*100).toFixed(1)}%"></i></div><b>${f(r[1]/15*100,0)}%</b></div>`).join("");
+
+/* ---------- Langkah TOPSIS ---------- */
+function tops(){
+  const box=$("tp");
+  if(!last){box.innerHTML=`<div class="empty"><p class="label">Belum ada data</p><h3>Jalankan pencarian dulu</h3><p>Isi kebutuhan di bagian Rekomendasi, lalu tekan Cari rekomendasi.</p></div>`;return}
+  const openIdx=[...box.querySelectorAll("details")].map((d,i)=>d.open?i:-1).filter(i=>i>=0);
+  const {T,w}=last;
+  const tb=(h,rows)=>`<div class="tw"><table><thead><tr><th>Alternatif</th>${h.map(x=>`<th class="r">${x}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  const rw=fn=>T.rows.map(r=>`<tr><td>${esc(r.l[0])}</td>${fn(r)}</tr>`).join("");
+  const B=[
+    ["Bobot kriteria","Bobot AHP yang sudah disesuaikan dengan tujuan penggunaan pilihanmu.",tb(K,`<tr><td>Bobot</td>${w.map(x=>`<td class="r">${f(x,4)}</td>`).join("")}</tr>`)],
+    ["Matriks terbobot","Nilai ternormalisasi dikali bobot (y = w · r). Harga dan berat adalah kriteria biaya, sisanya kriteria manfaat.",tb(K,rw(r=>r.V.map(v=>`<td class="r">${f(v,4)}</td>`).join("")))],
+    ["Solusi ideal","A⁺ berisi nilai terbaik tiap kriteria, A⁻ berisi nilai terburuk.",tb(K,`<tr><td>A⁺ ideal positif</td>${T.ip.map(v=>`<td class="r">${f(v,4)}</td>`).join("")}</tr><tr><td>A⁻ ideal negatif</td>${T.im.map(v=>`<td class="r">${f(v,4)}</td>`).join("")}</tr>`)],
+    ["Jarak dan preferensi","V = D⁻ / (D⁺ + D⁻). Semakin mendekati 1, semakin dekat ke solusi ideal.",tb(["D⁺","D⁻","V","Peringkat"],T.rows.map((r,i)=>`<tr><td>${esc(r.l[0])}</td><td class="r">${f(r.dp,4)}</td><td class="r">${f(r.dn,4)}</td><td class="r"><b>${f(r.s,4)}</b></td><td class="r">${i+1}</td></tr>`).join(""))]];
+  const open=openIdx.length?openIdx:[3];
+  box.innerHTML=B.map((b,i)=>`<details class="acc"${open.includes(i)?" open":""}><summary><span class="acc-n">${pad2(i+1)}</span><span class="acc-t">${b[0]}</span></summary><p class="acc-d">${b[1]}</p>${b[2]}</details>`).join("")}
+
+/* ---------- Hero, marquee, teks ---------- */
+const FL=[["Apple MacBook Air M3",3,13,17,-8,.6],["Lenovo Legion 5",71,8,21,6,1.2],["ASUS ROG Zephyrus G14",77,57,18,-5,.9],["Lenovo ThinkPad X1 Carbon Gen 11",15,60,16,7,1.1],["Dell XPS 13",43,3,12,3,.5],["HP OMEN 16",51,67,15,-4,1.4],["MSI Prestige 14",-3,42,12,10,.8],["Samsung Galaxy Book3 Pro",88,34,11,-9,.7]];
+$("floatField").innerHTML=FL.map(([n,x,y,w,r],i)=>`<div class="float" style="--x:${x}%;--y:${y}%;--w:${w}vw;--r:${r}deg;--in:${(.15+i*.07).toFixed(2)}s"><div class="float-in" style="--dur:${6+i%3*1.5}s;--dl:-${i*1.3}s"><img src="${IMG[n]}" alt=""></div></div>`).join("");
+const floats=[...document.querySelectorAll(".float")].map((el,i)=>({el,d:FL[i][5]}));
+
+const words=BR.map(b=>`<span>${b}</span>`).join("");
+$("marquee").innerHTML=words+words;
+
+(function splitWords(el){
+  const out=[];
+  el.childNodes.forEach(n=>{const hl=n.nodeType===1;n.textContent.split(/(\s+)/).forEach(p=>{if(!p)return;out.push(/^\s+$/.test(p)?" ":`<span class="w${hl?" hl":""}">${esc(p)}</span>`)})});
+  el.innerHTML=out.join("")})($("manifesto"));
+const mWords=[...document.querySelectorAll("#manifesto .w")];
+
+const fw=$("footWord");fw.innerHTML=[...fw.textContent].map((c,i)=>`<span style="--k:${i}" aria-hidden="true">${c}</span>`).join("");
+$("year").textContent="© "+new Date().getFullYear();
+
+/* ---------- Menu ---------- */
+const menu=$("menu"),mb=$("menuBtn");
+function setMenu(open){
+  menu.classList.toggle("open",open);menu.inert=!open;mb.setAttribute("aria-expanded",open);
+  const t=open?"Tutup":"Menu";$("menuTxt").textContent=t;$("menuTxt").dataset.t=t;
+  document.body.style.overflow=open?"hidden":""}
+mb.addEventListener("click",()=>setMenu(!menu.classList.contains("open")));
+menu.addEventListener("click",e=>{if(e.target.closest("a"))setMenu(false)});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&menu.classList.contains("open")){setMenu(false);mb.focus()}});
+
+/* ---------- Muncul saat di-scroll ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const t=e.target;t.classList.add("in");
+  t.querySelectorAll("[data-count]").forEach(c=>countUp(c,+c.dataset.count,0,1300));io.unobserve(t)}),{threshold:.12,rootMargin:"0px 0px -6% 0px"});
+document.querySelectorAll("[data-reveal],#footWord").forEach(el=>io.observe(el));
+
+/* ---------- Loop scroll & parallax ---------- */
+const cards=[...document.querySelectorAll(".scard")];
+let mx=0,my=0,cx=0,cy=0,vh=innerHeight;
+addEventListener("resize",()=>{vh=innerHeight});
+addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
+function frame(){
+  const sy=scrollY;
+  if(sy<vh*1.2){cx+=(mx-cx)*.06;cy+=(my-cy)*.06;
+    floats.forEach(({el,d})=>{el.style.translate=`${(-cx*40*d).toFixed(1)}px ${(-cy*30*d-sy*.22*d).toFixed(1)}px`})}
+  // kata manifesto menyala satu per satu
+  const mr=$("manifesto").getBoundingClientRect();
+  if(mr.top<vh&&mr.bottom>0){const p=Math.min(Math.max((vh*.82-mr.top)/(mr.height+vh*.25),0),1),n=Math.round(p*mWords.length);
+    mWords.forEach((w,i)=>w.classList.toggle("on",i<n))}
+  // kartu bertumpuk
+  cards.forEach((c,i)=>{
+    const r=c.getBoundingClientRect();if(r.bottom<-50||r.top>vh+50)return;
+    const st=parseFloat(getComputedStyle(c).top)||0,d=r.top-st;
+    let rot=0,tx=0,sc=1,dim=0;
+    if(d>1){const t=Math.min(d/vh,1);rot=t*(i%2?-8:8);tx=t*(i%2?-5:5)}
+    const nx=cards[i+1];
+    if(nx){const nr=nx.getBoundingClientRect(),nst=parseFloat(getComputedStyle(nx).top)||0,t=1-Math.min(Math.max((nr.top-nst)/vh,0),1);sc=1-t*.07;dim=t}
+    const inner=c.firstElementChild;
+    inner.style.transform=`translateX(${tx.toFixed(2)}%) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+    inner.style.filter=dim>.01?`brightness(${(1-dim*.35).toFixed(3)})`:""});
+  requestAnimationFrame(frame)}
+
+/* ---------- Mulai ---------- */
+search();renderCatalog();
+function start(){document.body.classList.remove("is-loading");document.body.classList.add("ready")}
+if(RM){$("loader").remove();start();
+  mWords.forEach(w=>w.classList.add("on"));document.querySelectorAll("[data-reveal],#footWord").forEach(el=>el.classList.add("in"))}
+else{
+  requestAnimationFrame(frame);
+  const ln=$("loaderNum"),t0=performance.now(),dur=1300;
+  const tick=t=>{const p=Math.min((t-t0)/dur,1);ln.textContent=Math.round((1-Math.pow(1-p,2.2))*100);
+    if(p<1)requestAnimationFrame(tick);
+    else{$("loader").classList.add("done");setTimeout(start,250);setTimeout(()=>$("loader").remove(),1200)}};
+  requestAnimationFrame(tick)}
+
+})();

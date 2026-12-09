@@ -1,69 +1,246 @@
 <!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SPK Pemilihan Laptop — AHP &amp; TOPSIS</title>
+<meta name="description" content="Sistem pendukung keputusan pemilihan laptop untuk mahasiswa Teknik Industri dengan metode AHP dan TOPSIS.">
+<meta name="theme-color" content="#dadada">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="is-loading">
 
-<html lang="id"><head><meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
-<title>SPK Pemilihan Laptop AHP–TOPSIS</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
-<link href="assets/css/style.css" rel="stylesheet"/></head><body>
-<div class="app">
-<aside aria-label="Menu" role="navigation">
-<div class="brand"><svg height="30" viewbox="0 0 38 30" width="38"><rect fill="none" height="19" rx="3" stroke="#fff" stroke-width="2.5" width="28" x="5" y="2"></rect><rect fill="#fff" height="4" rx="2" width="36" x="1" y="23"></rect></svg><div>SPK<br/>Pemilihan Laptop<small>AHP – TOPSIS</small></div></div>
-<button aria-current="true" data-v="rek"><span class="ic">🖥️</span>Rekomendasi Laptop</button>
-<button data-v="alt"><span class="ic">📋</span>Data Alternatif</button>
-<button data-v="ahp"><span class="ic">⚖️</span>Perhitungan AHP</button>
-<button data-v="top"><span class="ic">📊</span>Perhitungan TOPSIS</button>
-<button data-v="sur"><span class="ic">🗳️</span>Hasil Survei</button>
-<div class="ft">Untuk mahasiswa Teknik Industri · bobot dari 15 responden</div>
-</aside>
-<main>
-<section id="v-rek">
-<h1>Rekomendasi Laptop</h1><p class="sub">Dapatkan rekomendasi laptop terbaik sesuai kebutuhan Anda menggunakan metode AHP–TOPSIS.</p>
-<div class="kpi"><div><i>💻</i><span><b id="k1"></b><small>Model laptop</small></span></div><div><i>🏷️</i><span><b id="k2"></b><small>Merek</small></span></div><div><i>🎯</i><span><b>8</b><small>Kriteria AHP</small></span></div><div><i>✅</i><span><b id="k4"></b><small>CR (konsisten)</small></span></div></div>
-<div class="cols">
-<div class="card"><h2>Input Kebutuhan Laptop</h2>
-<div class="steps" id="steps"><span class="on"><b>1</b> Input Kebutuhan</span><i></i><span><b>2</b> Proses SPK</span><i></i><span><b>3</b> Hasil Rekomendasi</span></div>
-<div class="box"><label class="l" for="bud">Anggaran <span>(harga maksimal)</span></label>
-<select id="bud"><option value="8">≤ Rp8.000.000</option><option value="10">≤ Rp10.000.000</option><option value="12">≤ Rp12.000.000</option><option value="15">≤ Rp15.000.000</option><option selected="" value="20">≤ Rp20.000.000</option><option value="25">≤ Rp25.000.000</option><option value="30">≤ Rp30.000.000</option></select></div>
-<div class="box"><label class="l">Tujuan Penggunaan <span>(boleh pilih lebih dari satu)</span></label>
-<div class="chk" id="purp"></div></div>
-<div class="g2">
-<div><label class="l" for="ram">RAM <span>(minimal)</span></label><select id="ram"><option value="0">Bebas</option><option value="8">≥ 8 GB</option><option selected="" value="16">≥ 16 GB</option><option value="32">≥ 32 GB</option></select></div>
-<div><label class="l" for="gpu">GPU</label><select id="gpu"><option value="0">Integrated GPU cukup</option><option value="50">Perlu GPU dedicated</option></select></div>
-<div><label class="l" for="ssd">Penyimpanan <span>(minimal)</span></label><select id="ssd"><option value="0">Bebas</option><option value="256">≥ 256 GB</option><option selected="" value="512">≥ 512 GB</option><option value="1024">≥ 1 TB</option></select></div>
-<div><label class="l" for="brt">Berat Laptop</label><select id="brt"><option value="9">Bebas</option><option value="1.5">≤ 1,5 kg</option><option selected="" value="2">≤ 2 kg</option><option value="2.5">≤ 2,5 kg</option></select></div>
-<div><label class="l" for="bat">Daya Tahan Baterai <span>(minimal)</span></label><select id="bat"><option value="0">Bebas</option><option selected="" value="6">≥ 6 jam</option><option value="9">≥ 9 jam</option><option value="12">≥ 12 jam</option></select></div>
-<div><label class="l" for="gar">Garansi <span>(minimal)</span></label><select id="gar"><option value="0">Bebas</option><option selected="" value="1">≥ 1 tahun</option><option value="2">≥ 2 tahun</option></select></div>
+<div class="loader" id="loader" aria-hidden="true">
+  <span class="loader-label">SPK / Pemilihan laptop</span>
+  <span class="loader-num" id="loaderNum">0</span>
 </div>
-<div class="btns" style="margin-top:14px"><button class="btn" id="reset">↺ Reset</button><button class="btn p" id="go">▶ Cari Rekomendasi</button></div>
+
+<header class="top">
+  <a class="logo" href="#top" aria-label="SPK Laptop, kembali ke atas">
+    <svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true"><circle cx="14" cy="14" r="12.6" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="8.2" y="8.6" width="11.6" height="7.8" rx="1.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M6.6 19.6h14.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    <span>spk.laptop</span>
+  </a>
+  <button class="pill pill-white menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu">
+    <span class="roll"><span id="menuTxt" data-t="Menu">Menu</span></span><i class="dots" aria-hidden="true"></i>
+  </button>
+  <div class="top-r">
+    <span class="pill pill-white hide-sm">AHP–TOPSIS</span>
+    <a class="pill pill-lime" href="#rekomendasi"><span class="roll"><span data-t="Cari laptop">Cari laptop</span></span></a>
+  </div>
+</header>
+
+<nav class="menu" id="menu" aria-label="Navigasi utama" inert>
+  <ul>
+    <li style="--i:0"><a href="#rekomendasi"><small>01</small>Rekomendasi</a></li>
+    <li style="--i:1"><a href="#katalog"><small>02</small>Katalog</a></li>
+    <li style="--i:2"><a href="#ahp"><small>03</small>Bobot AHP</a></li>
+    <li style="--i:3"><a href="#topsis"><small>04</small>Hitungan TOPSIS</a></li>
+    <li style="--i:4"><a href="#survei"><small>05</small>Survei</a></li>
+  </ul>
+  <div class="menu-foot"><span>Sistem pendukung keputusan</span><span>Teknik Industri</span></div>
+</nav>
+
+<main id="top">
+
+  <section class="hero" aria-label="Pembuka">
+    <div class="float-field" id="floatField" aria-hidden="true"></div>
+    <h1 class="hero-title">
+      <span class="line"><span>Laptop yang <em>pas,</em></span></span>
+      <span class="line"><span>bukan sekadar</span></span>
+      <span class="line"><span>yang mahal.</span></span>
+    </h1>
+    <div class="hero-foot">
+      <p>Sistem pendukung<br>keputusan</p>
+      <p class="c">49 laptop diurutkan dengan AHP–TOPSIS, memakai bobot dari 15 mahasiswa Teknik Industri.</p>
+      <p class="r"><a href="#tentang">Gulir<br>ke bawah</a></p>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
+
+  <section class="manifesto dark" id="tentang">
+    <p class="label">(Kenapa ini dibuat)</p>
+    <p class="reveal-words" id="manifesto">Memilih laptop seharusnya tidak melelahkan. Tapi <em>13 dari 15 mahasiswa</em> yang kami tanya pernah bingung di depan tabel spesifikasi. Jadi kami tanya apa yang paling penting bagi mereka, menimbangnya dengan <em>AHP,</em> lalu mengurutkan 49 laptop dengan <em>TOPSIS.</em> Hasilnya bukan tebakan, tapi peringkat yang bisa dijelaskan.</p>
+  </section>
+
+  <section class="process dark" aria-label="Cara kerja">
+    <p class="label">Cara kerjanya</p>
+    <div class="stack" id="stack">
+      <article class="scard" style="--i:0;--c:var(--lime)">
+        <div class="scard-in">
+          <div class="scard-txt">
+            <div class="scard-top"><span>(1)</span><span>Kebutuhan</span></div>
+            <div class="bot"><h3>Isi<br>kebutuhan</h3><p>Anggaran, tujuan pakai, dan syarat minimum. Laptop yang tidak lolos langsung dicoret.</p></div>
+          </div>
+          <div class="scard-media"><img src="assets/images/laptop-033.webp" alt=""></div>
+        </div>
+      </article>
+      <article class="scard" style="--i:1;--c:var(--pink)">
+        <div class="scard-in">
+          <div class="scard-txt">
+            <div class="scard-top"><span>(2)</span><span>AHP</span></div>
+            <div class="bot"><h3>Timbang<br>kriteria</h3><p>15 mahasiswa membandingkan 8 kriteria berpasangan. Jawaban mereka digabung jadi bobot.</p></div>
+          </div>
+          <div class="scard-media"><img src="assets/images/laptop-004.webp" alt=""></div>
+        </div>
+      </article>
+      <article class="scard" style="--i:2;--c:var(--violet)">
+        <div class="scard-in">
+          <div class="scard-txt">
+            <div class="scard-top"><span>(3)</span><span>TOPSIS</span></div>
+            <div class="bot"><h3>Ukur<br>jaraknya</h3><p>Setiap laptop diukur jaraknya ke solusi ideal terbaik dan terburuk.</p></div>
+          </div>
+          <div class="scard-media"><img src="assets/images/laptop-005.webp" alt=""></div>
+        </div>
+      </article>
+      <article class="scard" style="--i:3;--c:var(--lilac)">
+        <div class="scard-in">
+          <div class="scard-txt">
+            <div class="scard-top"><span>(4)</span><span>Hasil</span></div>
+            <div class="bot"><h3>Pilih<br>dengan yakin</h3><p>Peringkat lengkap dengan alasannya, bukan sekadar daftar spesifikasi.</p></div>
+          </div>
+          <div class="scard-media"><img src="assets/images/laptop-018.webp" alt=""></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="sec light" id="rekomendasi">
+    <div class="sec-head">
+      <p class="label" data-reveal>(01) Rekomendasi</p>
+      <h2 class="big" data-reveal>Cari<br>laptopmu</h2>
+      <p class="lead" data-reveal style="--d:.1s">Atur anggaran dan kebutuhanmu. Bobot kriteria otomatis menyesuaikan tujuan pemakaian yang kamu pilih.</p>
+    </div>
+    <div class="rek">
+      <form class="panel" id="form" data-reveal>
+        <fieldset>
+          <legend>Anggaran maksimal</legend>
+          <div class="chips" id="bud"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Dipakai untuk <span>boleh pilih lebih dari satu</span></legend>
+          <div class="chips" id="purp"></div>
+        </fieldset>
+        <div class="grid2">
+          <div><label class="fl" for="ram">RAM <span>minimal</span></label><div class="sel"><select id="ram"><option value="0">Bebas</option><option value="8">8 GB ke atas</option><option value="16" selected>16 GB ke atas</option><option value="32">32 GB ke atas</option></select></div></div>
+          <div><label class="fl" for="gpu">GPU</label><div class="sel"><select id="gpu"><option value="0">Integrated cukup</option><option value="50">Perlu dedicated</option></select></div></div>
+          <div><label class="fl" for="ssd">Penyimpanan <span>minimal</span></label><div class="sel"><select id="ssd"><option value="0">Bebas</option><option value="256">256 GB ke atas</option><option value="512" selected>512 GB ke atas</option><option value="1024">1 TB ke atas</option></select></div></div>
+          <div><label class="fl" for="brt">Berat <span>maksimal</span></label><div class="sel"><select id="brt"><option value="9">Bebas</option><option value="1.5">1,5 kg</option><option value="2" selected>2 kg</option><option value="2.5">2,5 kg</option></select></div></div>
+          <div><label class="fl" for="bat">Baterai <span>minimal</span></label><div class="sel"><select id="bat"><option value="0">Bebas</option><option value="6" selected>6 jam</option><option value="9">9 jam</option><option value="12">12 jam</option></select></div></div>
+          <div><label class="fl" for="gar">Garansi <span>minimal</span></label><div class="sel"><select id="gar"><option value="0">Bebas</option><option value="1" selected>1 tahun</option><option value="2">2 tahun</option></select></div></div>
+        </div>
+        <div class="actions">
+          <button class="pill pill-ghost pill-lg" type="reset"><span class="roll"><span data-t="Atur ulang">Atur ulang</span></span></button>
+          <button class="pill pill-lime pill-lg go" id="go" type="submit"><span class="roll"><span data-t="Cari rekomendasi">Cari rekomendasi</span></span><span class="arr" aria-hidden="true">→</span></button>
+        </div>
+      </form>
+      <div class="results" id="res" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="sec white" id="katalog">
+    <div class="sec-head">
+      <p class="label" data-reveal>(02) Katalog</p>
+      <h2 class="big" data-reveal>49 laptop,<br>satu skala</h2>
+      <p class="lead" data-reveal style="--d:.1s">Semua model dinilai dengan bobot yang sama. Pilih sampai tiga laptop untuk dibandingkan berdampingan.</p>
+    </div>
+    <div class="filters" data-reveal>
+      <input class="inp" id="q" type="search" placeholder="Cari model…" aria-label="Cari model">
+      <div class="sel"><select id="fb" aria-label="Merek"></select></div>
+      <div class="sel"><select id="fs" aria-label="Seri"></select></div>
+      <div class="sel"><select id="fk" aria-label="Kategori"></select></div>
+      <div class="sel"><select id="fr" aria-label="RAM"><option value="0">RAM semua</option><option value="16">16 GB ke atas</option><option value="32">32 GB ke atas</option></select></div>
+      <div class="sel"><select id="fp" aria-label="Harga"><option value="99">Harga semua</option><option value="10">Sampai Rp10 jt</option><option value="15">Sampai Rp15 jt</option><option value="20">Sampai Rp20 jt</option></select></div>
+    </div>
+    <div class="cat-meta"><span id="cnt"></span><span>Urut dari skor tertinggi</span></div>
+    <div id="cmp"></div>
+    <div class="cards" id="tb"></div>
+    <div class="more-wrap"><button class="pill pill-ink pill-lg" type="button" id="more"><span class="roll"><span id="moreTxt" data-t="Tampilkan semua">Tampilkan semua</span></span></button></div>
+  </section>
+
+  <section class="sec dark" id="ahp">
+    <div class="sec-head">
+      <p class="label" data-reveal>(03) Bobot AHP</p>
+      <h2 class="big" data-reveal>Apa yang<br>paling penting?</h2>
+      <p class="lead" data-reveal style="--d:.1s">Bobot dari kuesioner 15 responden, digabung dengan rata-rata geometrik pada skala Saaty 1–9.</p>
+    </div>
+    <div class="ahp">
+      <div class="weights" id="wb" data-reveal></div>
+      <aside class="ahp-side">
+        <div class="stat" data-reveal><b id="cr"></b><span id="crl"></span></div>
+        <ol class="steps-list" data-reveal>
+          <li>Responden membandingkan kriteria secara berpasangan.</li>
+          <li>Jawaban digabung dengan rata-rata geometrik.</li>
+          <li>Bobot diambil dari vektor eigen utama.</li>
+          <li>CR di bawah 0,1 berarti penilaiannya konsisten.</li>
+        </ol>
+        <p class="note">Survei tidak memuat perbandingan baterai dengan berat, jadi nilainya diasumsikan 1 (sama penting).</p>
+      </aside>
+    </div>
+    <details class="acc acc-dark" data-reveal>
+      <summary><span class="acc-n">+</span><span class="acc-t">Matriks perbandingan gabungan</span></summary>
+      <div class="tw" id="mx"></div>
+    </details>
+  </section>
+
+  <section class="sec light" id="topsis">
+    <div class="sec-head">
+      <p class="label" data-reveal>(04) Hitungan TOPSIS</p>
+      <h2 class="big" data-reveal>Dari angka<br>ke peringkat</h2>
+      <p class="lead" data-reveal style="--d:.1s">Langkah perhitungan dari pencarian terakhirmu di bagian Rekomendasi.</p>
+    </div>
+    <div id="tp"></div>
+  </section>
+
+  <section class="sec lime" id="survei">
+    <div class="sec-head">
+      <p class="label" data-reveal>(05) Survei</p>
+      <h2 class="big" data-reveal>Kata 15<br>responden</h2>
+      <p class="lead" data-reveal style="--d:.1s">Sebelum menghitung apa pun, kami bertanya dulu apa yang sebenarnya dibutuhkan saat memilih laptop.</p>
+    </div>
+    <div class="nums">
+      <div class="num" data-reveal><b><span data-count="13">13</span><small>/15</small></b><p>Pernah kesulitan memilih laptop</p></div>
+      <div class="num" data-reveal style="--d:.08s"><b><span data-count="15">15</span><small>/15</small></b><p>Ingin tampilan sederhana yang bisa dibuka lewat HP</p></div>
+      <div class="num" data-reveal style="--d:.16s"><b><span data-count="7">7</span><small>/15</small></b><p>Lebih suka hasil berupa tabel perbandingan</p></div>
+    </div>
+    <div class="sv">
+      <div>
+        <p class="label sv-l">Fitur yang dibutuhkan</p>
+        <div id="need" data-reveal></div>
+        <p class="note">Persentase responden yang menjawab cukup butuh sampai sangat butuh.</p>
+      </div>
+      <div>
+        <p class="label sv-l">Temuan utama</p>
+        <ol class="steps-list" data-reveal>
+          <li>Cara memilih yang paling sering dipakai: membandingkan spesifikasi sendiri (5 orang) dan membaca ulasan (4 orang).</li>
+          <li>Tampilan hasil yang diminati: tabel perbandingan (7) serta ranking dengan tabel (6).</li>
+          <li>Semua responden butuh tampilan sederhana dan akses lewat ponsel.</li>
+          <li>Permintaan tambahan: alasan rekomendasi, info upgrade RAM/SSD, dan kisaran harga terbaru.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-top">
+    <p>Data laptop di situs ini adalah contoh dengan harga dan skor perkiraan. Perbarui data di <code>assets/js/app.js</code> dengan harga pasar terbaru sebelum dipakai untuk membeli.</p>
+    <p>AHP–TOPSIS<br>8 kriteria<br>49 alternatif</p>
+    <p><a class="pill pill-white" href="#top"><span class="roll"><span data-t="Kembali ke atas">Kembali ke atas</span></span></a></p>
+  </div>
+  <p class="foot-word" id="footWord" aria-label="spk.laptop">spk.laptop</p>
+  <div class="foot-bot"><span>Untuk mahasiswa Teknik Industri</span><span id="year"></span></div>
+</footer>
+
+<div class="tray" id="tray" aria-live="polite">
+  <span id="trayTxt"></span>
+  <a class="pill pill-lime" href="#cmp">Lihat</a>
+  <button class="pill pill-white" type="button" id="trayClear">Hapus</button>
 </div>
-<div>
-<div class="card"><h2>Hasil Rekomendasi</h2><p class="sub" style="margin-bottom:12px">Rekomendasi berdasarkan kebutuhan Anda dengan metode AHP–TOPSIS.</p><div id="res"></div>
-<div class="stats"><div><small>Metode</small><b>AHP – TOPSIS</b></div><div><small>Jumlah Kriteria</small><b>8 Kriteria</b></div><div><small>Jumlah Alternatif</small><b id="nalt"></b></div></div></div>
-</div></div>
-</section>
-<section class="hide" id="v-alt">
-<h1>Data Alternatif</h1><p class="sub">Cari, saring, dan bandingkan laptop. Skor dihitung dengan TOPSIS memakai bobot survei.</p>
-<div class="card">
-<div class="filters"><input aria-label="Cari model" id="q" placeholder="Cari model laptop..." type="search"/><select aria-label="Merek" id="fb"></select><select aria-label="Seri" id="fs"></select><select aria-label="Kategori" id="fk"></select><select aria-label="RAM" id="fr"><option value="0">RAM: Semua</option><option value="16">≥ 16 GB</option><option value="32">≥ 32 GB</option></select><select aria-label="Harga" id="fp"><option value="99">Harga: Semua</option><option value="10">≤ Rp10 jt</option><option value="15">≤ Rp15 jt</option><option value="20">≤ Rp20 jt</option></select></div>
-<div class="tw"><table><thead><tr><th>Produk</th><th></th><th class="r">Harga</th><th class="r">RAM</th><th class="r">SSD</th><th class="r">Berat</th><th class="r">Baterai</th><th class="r">Skor</th></tr></thead><tbody id="tb"></tbody></table></div>
-<div class="why" id="cnt" style="margin-top:8px"></div><div class="note">Centang "Bandingkan" pada maksimal 3 laptop untuk melihat perbandingan di bawah tabel.</div>
-<div id="cmp"></div></div>
-</section>
-<section class="hide" id="v-ahp">
-<h1>Perhitungan AHP</h1><p class="sub">Bobot kriteria dari kuesioner 15 responden (rata-rata geometrik, skala Saaty 1–9).</p>
-<div class="cols"><div class="card"><h2>Bobot kriteria</h2><div id="wb"></div><p>Rasio konsistensi (CR): <b id="cr"></b></p></div>
-<div class="card"><h2>Langkah</h2><ol><li>Responden membandingkan kriteria berpasangan.</li><li>Jawaban digabung dengan rata-rata geometrik.</li><li>Bobot diambil dari vektor eigen utama.</li><li>CR di bawah 0,1 berarti penilaian konsisten.</li></ol><div class="note">Survei tidak memuat perbandingan Baterai vs Berat, jadi nilainya diasumsikan 1 (sama penting).</div></div></div>
-<div class="card" style="margin-top:18px"><h2>Matriks perbandingan gabungan</h2><div class="tw" id="mx"></div></div>
-</section>
-<section class="hide" id="v-top">
-<h1>Perhitungan TOPSIS</h1><p class="sub">Tahapan perhitungan dari pencarian terakhir di halaman Rekomendasi.</p>
-<div id="tp"></div>
-</section>
-<section class="hide" id="v-sur">
-<h1>Hasil Survei</h1><p class="sub">Ringkasan kebutuhan fitur dari 15 responden.</p>
-<div class="cols"><div class="card"><h2>Kebutuhan terhadap fitur</h2><div id="need"></div></div>
-<div class="card"><h2>Temuan utama</h2><ol><li>13 dari 15 responden pernah kesulitan memilih laptop.</li><li>Cara memilih terbanyak: membandingkan spesifikasi manual (5) dan membaca ulasan (4).</li><li>Tampilan hasil yang diminati: tabel perbandingan (7) dan ranking + tabel (6).</li><li>Tampilan sederhana dan akses lewat ponsel dibutuhkan semua responden.</li><li>Permintaan tambahan: alasan rekomendasi, info upgrade RAM/SSD, dan kisaran harga terbaru.</li></ol></div></div>
-</section>
-<p class="note">Data laptop adalah contoh dengan harga dan skor perkiraan. Ganti array LAPTOPS di kode dengan data pasar terbaru sebelum dipakai membeli.</p>
-</main></div>
-<script defer="" src="assets/js/app.js"></script></body></html>
+
+<script src="assets/js/app.js" defer></script>
+</body>
+</html>
