@@ -63,7 +63,22 @@ const $=id=>document.getElementById(id);
 const f=(x,d=1)=>Number(x).toFixed(d).replace(".",",");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const img=(l,alt=true)=>`<img src="${IMG[l[0]]}" alt="${alt?esc(l[0]):""}" loading="lazy" decoding="async">`;
+/* Ilustrasi netral untuk laptop yang belum punya foto (warna aksen per kategori) */
+const ART={},ACC={Gaming:"#d7f45a",Kreator:"#8070ff",Ultrabook:"#ff6a9a",Bisnis:"#ec93f5",Reguler:"#bfc0c6"};
+function art(l){
+  const k=l[0];if(ART[k])return ART[k];
+  const x=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));
+  const b=l.brand||k.split(" ")[0],m=k.slice(b.length+1),t=m.length>24?m.slice(0,23)+"…":m,a=ACC[l.cat]||ACC.Reguler,g=l.cat==="Gaming";
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 6 400 240"><rect x="62" y="14" width="276" height="182" rx="12" fill="#151517"/><rect x="72" y="24" width="256" height="160" rx="5" fill="#222226"/>`+
+    `<rect x="72" y="24" width="256" height="160" rx="5" fill="${a}" opacity=".18"/><circle cx="200" cy="19" r="1.8" fill="#3a3a3f"/>`+
+    `<text x="200" y="104" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="38" font-weight="800" letter-spacing="-1" fill="#f4f4f5">${x(b)}</text>`+
+    `<text x="200" y="132" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="${a}">${x(t)}</text>`+
+    `<rect x="176" y="146" width="48" height="16" rx="8" fill="none" stroke="#5a5a60"/><text x="200" y="158" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="10" font-weight="700" fill="#a0a0a6">${x(l.year||"")}</text>`+
+    `<path d="M40 198h320l30 30H10z" fill="#c4c4c9"/><path d="M10 228h380v6a8 8 0 0 1-8 8H18a8 8 0 0 1-8-8z" fill="#a9a9ae"/><rect x="170" y="228" width="60" height="5" rx="2.5" fill="#8f8f94"/>`+
+    (g?`<path d="M64 211h272" stroke="${a}" stroke-width="3" stroke-linecap="round" opacity=".9"/>`:`<path d="M64 211h272" stroke="#b2b2b7" stroke-width="2" stroke-linecap="round"/>`)+`</svg>`;
+  return ART[k]="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)}
+const pic=l=>IMG[l[0]]||(typeof PHOTO!=="undefined"&&PHOTO[l[0]])||"";
+const img=(l,alt=true)=>`<img src="${pic(l)||art(l)}" alt="${alt?esc(l[0]):""}" loading="lazy" decoding="async">`;
 const pad2=n=>String(n).padStart(2,"0");
 
 /* ---------- Perhitungan ---------- */
@@ -74,7 +89,8 @@ function eig(M){const n=M.length;let v=Array(n).fill(1/n);
 const A=eig(G),W0=A.w;
 
 function topsis(list,w){
-  const X=list.map(l=>[l[1],l[2],l[3],l[4],l[5],l[6],l[7],l[8]]),n=8,nr=Array(n).fill(0);
+  // RAM di atas 32 GB dan SSD di atas 1 TB dianggap setara 32 GB / 1 TB, supaya laptop ekstrem tidak mendominasi normalisasi
+  const X=list.map(l=>[l[1],l[2],Math.min(l[3],32),Math.min(l[4],1024),l[5],l[6],l[7],l[8]]),n=8,nr=Array(n).fill(0);
   X.forEach(r=>r.forEach((v,j)=>nr[j]+=v*v));
   const R=X.map(r=>r.map((v,j)=>v/Math.sqrt(nr[j]))),V=R.map(r=>r.map((v,j)=>v*w[j]));
   const ip=[],im=[];

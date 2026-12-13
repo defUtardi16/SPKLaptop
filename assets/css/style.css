@@ -191,7 +191,8 @@ select:hover{background:#e1e1e1}
 .empty p{margin:0;color:var(--mute);max-width:44ch}
 
 /* katalog */
-.filters{display:grid;grid-template-columns:1.6fr repeat(5,1fr);gap:8px;margin-bottom:16px}
+.filters{display:grid;grid-template-columns:1.5fr repeat(6,1fr);gap:8px;margin-bottom:16px}
+.grid2>div:last-child:nth-child(odd){grid-column:1/-1}
 .cat-meta{display:flex;justify-content:space-between;gap:12px;font-size:12px;font-weight:800;text-transform:uppercase;margin:0 0 18px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:10px}
 .card{background:#fff;border-radius:18px;padding:12px 12px 14px;display:flex;flex-direction:column;gap:10px;transition:transform .6s var(--ease),background-color .35s;animation:rise .8s var(--ease) both;animation-delay:calc(var(--k,0)*45ms)}
@@ -202,8 +203,9 @@ select:hover{background:#e1e1e1}
 .card-img img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;transition:transform .8s var(--ease)}
 .card:hover .card-img img{transform:scale(1.07) rotate(-2.5deg)}
 .card-rank{position:absolute;top:9px;left:10px;z-index:1;font-size:11px;font-weight:800}
-.card-tags{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:800;text-transform:uppercase;color:var(--mute);padding:0 2px}
-.card h3{margin:0;padding:0 2px;font-size:19px;line-height:1.02;letter-spacing:-.035em;font-weight:700}
+.card{min-width:0}
+.card-tags{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font-size:11px;font-weight:800;text-transform:uppercase;color:var(--mute);padding:0 2px}
+.card h3{margin:0;padding:0 2px;overflow-wrap:anywhere;font-size:19px;line-height:1.02;letter-spacing:-.035em;font-weight:700}
 .card-spec{margin:0;padding:0 2px;font-size:12.5px;color:var(--mute)}
 .card-foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:auto;padding:10px 2px 0;border-top:1px solid var(--line)}
 .price{font-size:24px;font-weight:800;letter-spacing:-.05em;line-height:1}
@@ -367,7 +369,8 @@ html.lenis{scroll-behavior:auto}
   .acc summary{grid-template-columns:34px 1fr auto}
   .acc-d{margin-left:46px}
   .scard-top{gap:28px}
-  .cards{grid-template-columns:1fr 1fr;gap:8px}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .card-tags{font-size:10px;gap:2px 6px}
   .card-img{height:110px;padding:12px 8px 8px}
   .card h3{font-size:16px}
   .card-spec{font-size:11.5px}
@@ -436,6 +439,7 @@ html.lenis{scroll-behavior:auto}
   .spec-list div{grid-template-columns:1fr;gap:3px}}
 
 /* ---------- Tombol backsound (judul lagu berjalan) ---------- */
+.snd[hidden]{display:none}
 .snd{gap:9px;max-width:230px}
 .snd-bars{display:inline-flex;align-items:flex-end;gap:2px;height:12px;flex:none}
 .snd-bars i{width:2px;height:3px;background:currentColor;border-radius:1px;transition:height .4s var(--ease)}

@@ -1,6 +1,7 @@
 /* Simulasi AHP–TOPSIS yang bergerak mengikuti scroll */
 (()=>{
 "use strict";
+const SIG=window.spkPage?window.spkPage.signal:undefined;   // berhenti saat pindah halaman
 const ABBR=["Hrg","CPU","RAM","SSD","GPU","Bat","Brt","Gar"];
 const clamp=(x,a=0,b=1)=>Math.min(Math.max(x,a),b);
 const ease=t=>1-Math.pow(1-t,3);
@@ -135,6 +136,7 @@ function render(sim,i,p){
   else if(name==="track")track(p)}
 
 function frame(){
+  if(SIG&&SIG.aborted)return;
   const vh=innerHeight,mob=innerWidth<900,thr=vh*(mob?.86:.55);
   sims.forEach(sim=>{
     const r=sim.sec.getBoundingClientRect();if(r.bottom<0||r.top>vh)return;
@@ -144,5 +146,5 @@ function frame(){
     if(Math.abs(p-sim.lastP)>.001){sim.lastP=p;render(sim,i,p)}});
   requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-addEventListener("resize",()=>{trkT=-1;sims.forEach(s=>s.lastP=-1)});
+addEventListener("resize",()=>{trkT=-1;sims.forEach(s=>s.lastP=-1)},{signal:SIG});
 })();

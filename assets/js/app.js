@@ -1,11 +1,16 @@
 /* SPK Pemilihan Laptop - AHP & TOPSIS */
 (()=>{
 "use strict";
+const SIG=window.spkPage?window.spkPage.signal:undefined;   // berhenti saat pindah halaman
 // Pengali bobot per tujuan penggunaan
 const PU={"Microsoft Office":[1,1,1,1,.6,1.3,1.2,1],"Microsoft Excel":[1,1.2,1.4,1,.6,1,1,1],"Programming":[1,1.3,1.4,1.2,.7,1,1,1],"SolidWorks":[1,1.4,1.4,1.1,2,.7,.7,1],"Desain/Editing":[1,1.3,1.3,1.2,1.6,.8,.8,1],"Lainnya":[1,1,1,1,1,1,1,1]};
 const DEF_PURP=["Microsoft Office","Microsoft Excel"];
+const gb=x=>x>=1024?(x/1024)+" TB":x+" GB";
 
 let purp=new Set(DEF_PURP),last=null;const cmp=new Set();
+// jumlah laptop selalu mengikuti isi database
+document.querySelectorAll("[data-nl]").forEach(e=>{if(e.closest("#manifesto")){e.replaceWith(String(L.length));return}
+  const t=e.querySelector(".wl>span")||e;t.textContent=L.length});
 function weights(){const p=[...purp],use=p.length?p:["Lainnya"],m=Array(8).fill(0);
   use.forEach(k=>PU[k].forEach((x,j)=>m[j]+=x/use.length));
   const w=W0.map((x,j)=>x*m[j]),s=w.reduce((a,b)=>a+b);return w.map(x=>x/s)}
@@ -28,7 +33,7 @@ function why(r){const c=r.rel.map((x,j)=>[x,j]).sort((a,b)=>b[0]-a[0]).slice(0,2
 
 function search(){
   const g=id=>+$(id).value,bud=+document.querySelector("input[name=bud]:checked").value;
-  const list=L.filter(l=>l[1]<=bud&&l[3]>=g("ram")&&l[4]>=g("ssd")&&l[7]<=g("brt")&&l[6]>=g("bat")&&l[8]>=g("gar")&&l[5]>=g("gpu"));
+  const list=L.filter(l=>l[1]<=bud&&l[3]>=g("ram")&&l[4]>=g("ssd")&&l[7]<=g("brt")&&l[6]>=g("bat")&&l[8]>=g("gar")&&l[5]>=g("gpu")&&(l.year||0)>=g("thn"));
   if(list.length<2){
     last=null;
     $("res").innerHTML=`<div class="empty rise"><p class="label">Hasil</p><h3>Hanya ${list.length} laptop yang cocok</h3><p>Longgarkan syarat minimum, misalnya RAM, berat, atau baterai, atau naikkan anggaranmu.</p></div>`;
@@ -40,7 +45,7 @@ function search(){
       <div class="winner-txt">
         <h3>${esc(l[0])}</h3>
         <div><span class="vi" id="vi">${f(t.s,4)}</span><p class="vi-l">Nilai preferensi V<sub>i</sub></p></div>
-        <p class="specs">Rp${f(l[1])} jt · ${l[3]} GB RAM · ${l[4]>=1024?"1 TB":l[4]+" GB"} SSD · ${f(l[7],2)} kg · ${l[6]} jam</p>
+        <p class="specs">Rp${f(l[1])} jt · ${l[3]} GB RAM · ${gb(l[4])} SSD · ${f(l[7],2)} kg · ${l[6]} jam</p>
         <p class="why">${why(t)}</p>
       </div>
       <div class="winner-img">${img(l)}</div>
@@ -66,27 +71,34 @@ $("fk").innerHTML='<option value="">Semua kategori</option>'+[...new Set(L.map(l
 function fillSeries(){const b=$("fb").value;
   $("fs").innerHTML='<option value="">Semua seri</option>'+[...new Set(L.filter(l=>!b||l.brand===b).map(l=>l.series))].map(x=>`<option>${x}</option>`).join("")}
 fillSeries();
-let scores={},showAll=false;
+$("fy").innerHTML='<option value="">Semua tahun</option>'+[...new Set(L.map(l=>l.year))].sort((a,b)=>b-a).map(y=>`<option value="${y}">Rilis ${y}</option>`).join("");
+const STEP=24;let scores={},lim=12;
+let catRows=[];
+const cardHtml=(r,i)=>{const l=r.l,on=cmp.has(l[0]);
+  return`<article class="card${on?" on":""}" style="--k:${Math.min(i,10)}" data-n="${esc(l[0])}" data-cursor="Detail" tabindex="0">
+      <div class="card-img"><span class="card-rank">#${pad2(r.rank)}</span>${img(l)}</div>
+      <div class="card-tags"><span>${l.brand}</span><span>${l.cat}</span>${l.year?`<span>${l.year}</span>`:""}</div>
+      <h3>${esc(l[0].slice(l.brand.length+1))}</h3>
+      <p class="card-spec">${l[3]} GB · ${gb(l[4])} · ${f(l[7],2)} kg · ${l[6]} jam</p>
+      <div class="card-foot"><div class="price"><small>Rp</small>${f(l[1])}<small> jt</small></div><div class="sc">Skor<b>${f(r.s,2)}</b></div></div>
+      <button type="button" class="pill ${on?"pill-ink":"pill-ghost"} cmpbtn" data-cursor="Pilih" data-n="${esc(l[0])}" aria-pressed="${on}">${on?"Dipilih":"Bandingkan"}</button>
+    </article>`};
+function moreBtn(){const left=catRows.length-Math.min(lim,catRows.length);
+  $("more").hidden=left<=0;
+  $("moreTxt").textContent=$("moreTxt").dataset.t=left>STEP?`Tampilkan ${STEP} lagi · sisa ${left}`:`Tampilkan ${left} lagi`}
 function renderCatalog(){
   const S=topsis(L,weights()).rows.sort((a,b)=>b.s-a.s);S.forEach((r,i)=>r.rank=i+1);
   scores=Object.fromEntries(S.map(r=>[r.l[0],r.s]));
   rankOf=Object.fromEntries(S.map(r=>[r.l[0],r.rank]));
-  const q=$("q").value.trim().toLowerCase(),fb=$("fb").value,fs=$("fs").value,fk=$("fk").value,fr=+$("fr").value,fp=+$("fp").value;
-  const rows=S.filter(({l})=>l[0].toLowerCase().includes(q)&&(!fb||l.brand===fb)&&(!fs||l.series===fs)&&(!fk||l.cat===fk)&&l[3]>=fr&&l[1]<=fp);
-  const shown=showAll?rows:rows.slice(0,12);
-  $("more").hidden=showAll||rows.length<=12;
-  $("moreTxt").textContent=$("moreTxt").dataset.t=`Tampilkan semua ${rows.length}`;
-  $("tb").innerHTML=rows.length?shown.map((r,i)=>{const l=r.l,on=cmp.has(l[0]);
-    return`<article class="card${on?" on":""}" style="--k:${Math.min(i,10)}" data-n="${esc(l[0])}" data-cursor="Detail" tabindex="0">
-      <div class="card-img"><span class="card-rank">#${pad2(r.rank)}</span>${img(l)}</div>
-      <div class="card-tags"><span>${l.brand}</span><span>${l.cat}</span></div>
-      <h3>${esc(l[0].slice(l.brand.length+1))}</h3>
-      <p class="card-spec">${l[3]} GB · ${l[4]>=1024?"1 TB":l[4]+" GB"} · ${f(l[7],2)} kg · ${l[6]} jam</p>
-      <div class="card-foot"><div class="price"><small>Rp</small>${f(l[1])}<small> jt</small></div><div class="sc">Skor<b>${f(r.s,2)}</b></div></div>
-      <button type="button" class="pill ${on?"pill-ink":"pill-ghost"} cmpbtn" data-cursor="Pilih" data-n="${esc(l[0])}" aria-pressed="${on}">${on?"Dipilih":"Bandingkan"}</button>
-    </article>`}).join(""):`<div class="empty"><p class="label">Kosong</p><h3>Tidak ada yang cocok</h3><p>Coba longgarkan filter di atas.</p></div>`;
-  $("cnt").textContent=`${rows.length} dari ${L.length} model`;
+  const q=$("q").value.trim().toLowerCase(),fb=$("fb").value,fs=$("fs").value,fk=$("fk").value,fr=+$("fr").value,fp=+$("fp").value,fy=+$("fy").value;
+  catRows=S.filter(({l})=>l[0].toLowerCase().includes(q)&&(!fb||l.brand===fb)&&(!fs||l.series===fs)&&(!fk||l.cat===fk)&&l[3]>=fr&&l[1]<=fp&&(!fy||l.year===fy));
+  $("tb").innerHTML=catRows.length?catRows.slice(0,lim).map(cardHtml).join(""):`<div class="empty"><p class="label">Kosong</p><h3>Tidak ada yang cocok</h3><p>Coba longgarkan filter di atas.</p></div>`;
+  moreBtn();
+  $("cnt").textContent=`${catRows.length} dari ${L.length} model`;
   renderCompare()}
+// tambah kartu berikutnya tanpa menggambar ulang yang sudah tampil
+function moreCatalog(){const from=lim;lim+=STEP;
+  $("tb").insertAdjacentHTML("beforeend",catRows.slice(from,lim).map((r,i)=>cardHtml(r,i)).join(""));moreBtn()}
 
 function renderCompare(){
   const C=L.filter(l=>cmp.has(l[0]));
@@ -110,31 +122,31 @@ $("tb").addEventListener("click",e=>{
   renderCompare()});
 $("cmp").addEventListener("click",e=>{if(e.target.closest("[data-clear]"))clearCmp()});
 $("trayClear").addEventListener("click",clearCmp);
-$("more").addEventListener("click",()=>{showAll=true;renderCatalog()});
-let qt;
-$("q").addEventListener("input",()=>{clearTimeout(qt);qt=setTimeout(renderCatalog,180)});
-["fs","fk","fr","fp"].forEach(i=>$(i).addEventListener("change",renderCatalog));
-$("fb").addEventListener("change",()=>{fillSeries();renderCatalog()});
+$("more").addEventListener("click",moreCatalog);
+let qt;const refilter=()=>{lim=12;renderCatalog()};
+$("q").addEventListener("input",()=>{clearTimeout(qt);qt=setTimeout(refilter,180)});
+["fs","fk","fr","fp","fy"].forEach(i=>$(i).addEventListener("change",refilter));
+$("fb").addEventListener("change",()=>{fillSeries();refilter()});
 
 /* ---------- Panel spesifikasi ---------- */
 const spec=$("spec"),sb=$("specBody");let lastFocus=null,rankOf={};
 function openSpec(n){
   const l=L.find(x=>x[0]===n);if(!l)return;const s=SPEC[n]||{};
   const host=s.url?new URL(s.url).hostname.replace(/^www\./,""):"";
-  const R=[["Prosesor",s.cpu],["Grafis",s.gpu],["Layar",s.scr],["RAM",`${l[3]} GB`],["Penyimpanan",`SSD ${l[4]>=1024?"1 TB":l[4]+" GB"}`],
+  const R=[["Tahun rilis",s.year&&String(s.year)],["Prosesor",s.cpu],["Grafis",s.gpu],["Layar",s.scr],["RAM",`${l[3]} GB`],["Penyimpanan",`SSD ${gb(l[4])}`],
     ["Port",s.port],["Konektivitas",s.net],["Baterai",`${s.bat?s.bat+" · ":""}sekitar ${l[6]} jam pemakaian`],["Berat",`${f(l[7],2)} kg`],
     ["Sistem operasi",s.os],["Upgrade",l[9]],["Garansi",`${l[8]} tahun`],["Lainnya",s.more]].filter(r=>r[1]);
   const sc=scores[n];
   sb.innerHTML=`<div class="spec-hero"><div class="spec-img">${img(l)}</div>
-      <div class="spec-tags"><span>${l.brand}</span><span>${l.cat}</span>${rankOf[n]?`<span>Peringkat #${pad2(rankOf[n])}</span>`:""}</div>
+      <div class="spec-tags"><span>${l.brand}</span><span>${l.cat}</span>${s.year?`<span>Rilis ${s.year}</span>`:""}${rankOf[n]?`<span>Peringkat #${pad2(rankOf[n])}</span>`:""}</div>
       <h2 id="specTitle" class="spec-title">${esc(l[0])}</h2></div>
     <div class="spec-kpi">
-      <div><small>Harga kisaran</small><b>Rp${f(l[1])}<em> jt</em></b></div>
+      <div><small>${l.db?"Harga rilis, perkiraan":"Harga kisaran"}</small><b>Rp${f(l[1])}<em> jt</em></b></div>
       <div><small>Skor TOPSIS</small><b>${sc!=null?f(sc,4):"–"}</b></div>
       <div><small>Skor prosesor</small><b>${l[2]}<em>/100</em></b></div>
       <div><small>Skor GPU</small><b>${l[5]}<em>/100</em></b></div></div>
     <dl class="spec-list">${R.map((r,i)=>`<div style="--i:${i}"><dt>${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join("")}</dl>
-    <p class="spec-note">Konfigurasi umum yang beredar di pasaran, diringkas dari halaman resmi produsen. Detail bisa berbeda per varian atau SKU, jadi cek lagi sebelum membeli.</p>
+    <p class="spec-note">${l.db?"Konfigurasi umum model ini, dirangkum dari spesifikasi resmi produsen. Harga adalah perkiraan saat rilis di Indonesia, dan jam baterai ditaksir dari kapasitas baterai. "+(pic(l)?"Foto produk dari situs resmi produsen, hanya untuk identifikasi.":"Gambar di atas ilustrasi, bukan foto produk.")+"":"Konfigurasi umum yang beredar di pasaran, diringkas dari halaman resmi produsen. Detail bisa berbeda per varian atau SKU, jadi cek lagi sebelum membeli."}</p>
     ${s.url?`<a class="spec-link" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" data-cursor="Buka">
       <span><small>Situs resmi produk</small><b>${esc(host)}</b></span><span class="spec-arrow" aria-hidden="true">↗</span></a>`:""}`;
   sb.scrollTop=0;lastFocus=document.activeElement;
@@ -144,7 +156,7 @@ function closeSpec(){if(!spec.classList.contains("open"))return;
   spec.classList.remove("open");spec.setAttribute("aria-hidden","true");spec.inert=true;window.spkLock&&window.spkLock(false);
   if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true})}
 spec.addEventListener("click",e=>{if(e.target.closest("[data-close]"))closeSpec()});
-addEventListener("keydown",e=>{if(e.key==="Escape")closeSpec()});
+addEventListener("keydown",e=>{if(e.key==="Escape")closeSpec()},{signal:SIG});
 function bindOpen(root){
   root.addEventListener("click",e=>{if(e.target.closest(".cmpbtn,a"))return;const t=e.target.closest("[data-n]");if(t&&!t.classList.contains("cmpbtn"))openSpec(t.dataset.n)});
   root.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const t=e.target;if(t.matches&&t.matches("[data-n]:not(.cmpbtn)")){e.preventDefault();openSpec(t.dataset.n)}})}
@@ -164,14 +176,14 @@ function tops(){
   const box=$("tp");
   if(!last){box.innerHTML=`<div class="empty"><p class="label">Belum ada data</p><h3>Jalankan pencarian dulu</h3><p>Isi kebutuhan di bagian Rekomendasi, lalu tekan Cari rekomendasi.</p></div>`;return}
   const openIdx=[...box.querySelectorAll("details")].map((d,i)=>d.open?i:-1).filter(i=>i>=0);
-  const {T,w}=last;
+  const {T,w}=last,MAXR=15,R=T.rows.slice(0,MAXR),cut=T.rows.length>MAXR?` Tabel menampilkan ${MAXR} teratas dari ${T.rows.length} laptop yang lolos syarat.`:"";
   const tb=(h,rows)=>`<div class="tw"><table><thead><tr><th>Alternatif</th>${h.map(x=>`<th class="r">${x}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
-  const rw=fn=>T.rows.map(r=>`<tr><td>${esc(r.l[0])}</td>${fn(r)}</tr>`).join("");
+  const rw=fn=>R.map(r=>`<tr><td>${esc(r.l[0])}</td>${fn(r)}</tr>`).join("");
   const B=[
     ["Bobot kriteria","Bobot AHP yang sudah disesuaikan dengan tujuan penggunaan pilihanmu.",tb(K,`<tr><td>Bobot</td>${w.map(x=>`<td class="r">${f(x,4)}</td>`).join("")}</tr>`)],
-    ["Matriks terbobot","Nilai ternormalisasi dikali bobot (y = w · r). Harga dan berat adalah kriteria biaya, sisanya kriteria manfaat.",tb(K,rw(r=>r.V.map(v=>`<td class="r">${f(v,4)}</td>`).join("")))],
+    ["Matriks terbobot","Nilai ternormalisasi dikali bobot (y = w · r). Harga dan berat adalah kriteria biaya, sisanya kriteria manfaat."+cut,tb(K,rw(r=>r.V.map(v=>`<td class="r">${f(v,4)}</td>`).join("")))],
     ["Solusi ideal","A⁺ berisi nilai terbaik tiap kriteria, A⁻ berisi nilai terburuk.",tb(K,`<tr><td>A⁺ ideal positif</td>${T.ip.map(v=>`<td class="r">${f(v,4)}</td>`).join("")}</tr><tr><td>A⁻ ideal negatif</td>${T.im.map(v=>`<td class="r">${f(v,4)}</td>`).join("")}</tr>`)],
-    ["Jarak dan preferensi","V = D⁻ / (D⁺ + D⁻). Semakin mendekati 1, semakin dekat ke solusi ideal.",tb(["D⁺","D⁻","V","Peringkat"],T.rows.map((r,i)=>`<tr><td>${esc(r.l[0])}</td><td class="r">${f(r.dp,4)}</td><td class="r">${f(r.dn,4)}</td><td class="r"><b>${f(r.s,4)}</b></td><td class="r">${i+1}</td></tr>`).join(""))]];
+    ["Jarak dan preferensi","V = D⁻ / (D⁺ + D⁻). Semakin mendekati 1, semakin dekat ke solusi ideal."+cut,tb(["D⁺","D⁻","V","Peringkat"],R.map((r,i)=>`<tr><td>${esc(r.l[0])}</td><td class="r">${f(r.dp,4)}</td><td class="r">${f(r.dn,4)}</td><td class="r"><b>${f(r.s,4)}</b></td><td class="r">${i+1}</td></tr>`).join(""))]];
   const open=openIdx.length?openIdx:[3];
   box.innerHTML=B.map((b,i)=>`<details class="acc"${open.includes(i)?" open":""}><summary><span class="acc-n">${pad2(i+1)}</span><span class="acc-t">${b[0]}</span></summary><p class="acc-d">${b[1]}</p>${b[2]}</details>`).join("")}
 
@@ -200,9 +212,10 @@ document.querySelectorAll("[data-reveal],#footWord").forEach(el=>io.observe(el))
 /* ---------- Loop scroll & parallax ---------- */
 const cards=[...document.querySelectorAll(".scard")];
 let mx=0,my=0,cx=0,cy=0,vh=innerHeight;
-addEventListener("resize",()=>{vh=innerHeight});
-addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
+addEventListener("resize",()=>{vh=innerHeight},{signal:SIG});
+addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true,signal:SIG});
 function frame(){
+  if(SIG&&SIG.aborted)return;
   const sy=scrollY;
   if(sy<vh*1.2){cx+=(mx-cx)*.06;cy+=(my-cy)*.06;
     floats.forEach(({el,d})=>{el.style.translate=`${(-cx*40*d).toFixed(1)}px ${(-cy*30*d-sy*.22*d).toFixed(1)}px`})}
@@ -228,6 +241,7 @@ search();renderCatalog();
 function start(){document.body.classList.remove("is-loading");document.body.classList.add("ready")}
 if(RM){$("loader").remove();start();
   mWords.forEach(w=>w.classList.add("on"));document.querySelectorAll("[data-reveal],#footWord").forEach(el=>el.classList.add("in"))}
+else if(window.spkSoft){$("loader").remove();start();requestAnimationFrame(frame)}   // datang dari halaman lain tanpa reload: loader dilewati
 else{
   requestAnimationFrame(frame);
   const ln=$("loaderNum"),t0=performance.now(),dur=1300;

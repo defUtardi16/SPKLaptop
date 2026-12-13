@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=20261213g">
 </head>
 <body class="is-loading">
 
@@ -55,7 +55,7 @@
     </h1>
     <div class="hero-foot">
       <p>Sistem pendukung<br>keputusan</p>
-      <p class="c">49 laptop diurutkan dengan AHP–TOPSIS, memakai bobot dari 15 mahasiswa Teknik Industri.</p>
+      <p class="c"><span data-nl>718</span> laptop rilisan 2020–2026 diurutkan dengan AHP–TOPSIS, memakai bobot dari 15 mahasiswa Teknik Industri.</p>
       <p class="r"><a href="#tentang">Gulir<br>ke bawah</a></p>
     </div>
   </section>
@@ -64,7 +64,7 @@
 
   <section class="manifesto dark" id="tentang">
     <p class="label">(Kenapa ini dibuat)</p>
-    <p class="reveal-words" id="manifesto">Memilih laptop seharusnya tidak melelahkan. Tapi <em>13 dari 15 mahasiswa</em> yang kami tanya pernah bingung di depan tabel spesifikasi. Jadi kami tanya apa yang paling penting bagi mereka, menimbangnya dengan <em>AHP,</em> lalu mengurutkan 49 laptop dengan <em>TOPSIS.</em> Hasilnya bukan tebakan, tapi peringkat yang bisa dijelaskan.</p>
+    <p class="reveal-words" id="manifesto">Memilih laptop seharusnya tidak melelahkan. Tapi <em>13 dari 15 mahasiswa</em> yang kami tanya pernah bingung di depan tabel spesifikasi. Jadi kami tanya apa yang paling penting bagi mereka, menimbangnya dengan <em>AHP,</em> lalu mengurutkan <span data-nl>718</span> laptop dengan <em>TOPSIS.</em> Hasilnya bukan tebakan, tapi peringkat yang bisa dijelaskan.</p>
   </section>
 
   <section class="process dark" aria-label="Cara kerja">
@@ -133,6 +133,7 @@
           <div><label class="fl" for="brt">Berat <span>maksimal</span></label><div class="sel"><select id="brt"><option value="9">Bebas</option><option value="1.5">1,5 kg</option><option value="2" selected>2 kg</option><option value="2.5">2,5 kg</option></select></div></div>
           <div><label class="fl" for="bat">Baterai <span>minimal</span></label><div class="sel"><select id="bat"><option value="0">Bebas</option><option value="6" selected>6 jam</option><option value="9">9 jam</option><option value="12">12 jam</option></select></div></div>
           <div><label class="fl" for="gar">Garansi <span>minimal</span></label><div class="sel"><select id="gar"><option value="0">Bebas</option><option value="1" selected>1 tahun</option><option value="2">2 tahun</option></select></div></div>
+          <div><label class="fl" for="thn">Tahun rilis <span>paling lama</span></label><div class="sel"><select id="thn"><option value="2020">2020 ke atas</option><option value="2022">2022 ke atas</option><option value="2023" selected>2023 ke atas</option><option value="2024">2024 ke atas</option><option value="2025">2025 ke atas</option></select></div></div>
         </div>
         <div class="actions">
           <button class="pill pill-ghost pill-lg" type="reset"><span class="roll"><span data-t="Atur ulang">Atur ulang</span></span></button>
@@ -146,21 +147,22 @@
   <section class="sec white" id="katalog">
     <div class="sec-head">
       <p class="label" data-reveal>(02) Katalog</p>
-      <h2 class="big" data-reveal>49 laptop,<br>satu skala</h2>
-      <p class="lead" data-reveal style="--d:.1s">Semua model dinilai dengan bobot yang sama. Pilih sampai tiga laptop untuk dibandingkan berdampingan.</p>
+      <h2 class="big" data-reveal><span data-nl>718</span> laptop,<br>satu skala</h2>
+      <p class="lead" data-reveal style="--d:.1s">Model rilisan 2020 sampai 2026 dari sepuluh merek, semuanya dinilai dengan bobot yang sama. Pilih sampai tiga laptop untuk dibandingkan berdampingan.</p>
     </div>
     <div class="filters" data-reveal>
       <input class="inp" id="q" type="search" placeholder="Cari model…" aria-label="Cari model">
       <div class="sel"><select id="fb" aria-label="Merek"></select></div>
       <div class="sel"><select id="fs" aria-label="Seri"></select></div>
       <div class="sel"><select id="fk" aria-label="Kategori"></select></div>
+      <div class="sel"><select id="fy" aria-label="Tahun rilis"></select></div>
       <div class="sel"><select id="fr" aria-label="RAM"><option value="0">RAM semua</option><option value="16">16 GB ke atas</option><option value="32">32 GB ke atas</option></select></div>
-      <div class="sel"><select id="fp" aria-label="Harga"><option value="99">Harga semua</option><option value="10">Sampai Rp10 jt</option><option value="15">Sampai Rp15 jt</option><option value="20">Sampai Rp20 jt</option></select></div>
+      <div class="sel"><select id="fp" aria-label="Harga"><option value="999">Harga semua</option><option value="10">Sampai Rp10 jt</option><option value="15">Sampai Rp15 jt</option><option value="20">Sampai Rp20 jt</option></select></div>
     </div>
     <div class="cat-meta"><span id="cnt"></span><span>Urut dari skor tertinggi</span></div>
     <div id="cmp"></div>
     <div class="cards" id="tb"></div>
-    <div class="more-wrap"><button class="pill pill-ink pill-lg" type="button" id="more"><span class="roll"><span id="moreTxt" data-t="Tampilkan semua">Tampilkan semua</span></span></button></div>
+    <div class="more-wrap"><button class="pill pill-ink pill-lg" type="button" id="more"><span class="roll"><span id="moreTxt" data-t="Tampilkan lagi">Tampilkan lagi</span></span></button></div>
   </section>
 
   <section class="sec dark" id="ahp">
@@ -229,8 +231,8 @@
 
 <footer class="foot">
   <div class="foot-top">
-    <p>Data laptop di situs ini adalah contoh dengan harga dan skor perkiraan. Perbarui data di <code>assets/js/data.js</code> dan <code>assets/js/specs.js</code> dengan harga pasar terbaru sebelum dipakai untuk membeli.</p>
-    <p>AHP–TOPSIS<br>8 kriteria<br>49 alternatif</p>
+    <p>Data laptop di situs ini adalah contoh dengan harga dan skor perkiraan. Harga model lama adalah perkiraan harga rilis. Perbarui data di <code>assets/js/catalog.js</code>, <code>data.js</code>, dan <code>specs.js</code> dengan harga pasar terbaru sebelum dipakai untuk membeli. Foto produk adalah milik masing-masing produsen dan dipakai hanya untuk identifikasi model.</p>
+    <p>AHP–TOPSIS<br>8 kriteria<br><span data-nl>718</span> alternatif</p>
     <p><a class="pill pill-white" href="#top"><span class="roll"><span data-t="Kembali ke atas">Kembali ke atas</span></span></a></p>
   </div>
   <p class="foot-word" id="footWord" aria-label="spk.laptop">spk.laptop</p>
@@ -252,9 +254,11 @@
   </aside>
 </div>
 
-<script src="assets/js/data.js" defer></script>
-<script src="assets/js/specs.js" defer></script>
-<script src="assets/js/fx.js" defer></script>
-<script src="assets/js/app.js" defer></script>
+<script src="assets/js/data.js?v=20261213g" defer></script>
+<script src="assets/js/specs.js?v=20261213g" defer></script>
+<script src="assets/js/catalog.js?v=20261213g" defer></script>
+<script src="assets/js/photos.js?v=20261213g" defer></script>
+<script src="assets/js/fx.js?v=20261213g" defer></script>
+<script src="assets/js/app.js?v=20261213g" defer></script>
 </body>
 </html>
