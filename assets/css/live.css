@@ -54,11 +54,11 @@
 .sp-by{grid-area:by;margin:0;display:grid;gap:3px;font-size:12px;font-weight:800;text-transform:uppercase;color:var(--mute-d)}
 .sp-by>span{animation:sp-fade .8s .2s both}
 .sp-by b{display:flex;align-items:center;gap:.22em;font-size:clamp(28px,3.1vw,58px);font-weight:800;letter-spacing:-.04em;line-height:1;text-transform:none;color:#fff;white-space:nowrap}
-.sp-by .star{flex:none;width:.82em;height:.82em;background:var(--lime);animation:spin 6s linear infinite,sp-star .9s var(--ease) .1s backwards}
+.sp-by .msh{flex:none;--t:2.4s;width:.86em;height:.86em;background:var(--lime);transition:scale .9s var(--ease)}
 .sp-by b>span{overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
 .sp-by .lt{animation:sp-up .8s var(--ease) calc(var(--i)*55ms + .25s) backwards,sp-flow 3.4s ease-in-out calc(var(--i)*110ms + 1.4s) infinite}
 @keyframes sp-up{from{transform:translateY(110%) rotate(10deg)}}
-@keyframes sp-star{from{scale:0}}
+@starting-style{.sp-by .msh{scale:0}}
 @keyframes sp-flow{0%,34%,100%{color:#fff}14%{color:var(--lime)}}
 .sp-scan{fill:var(--lime);opacity:.17;animation:spin 2.2s linear infinite;transition:opacity .5s}
 .splash.ready .sp-scan{opacity:0}
@@ -476,9 +476,10 @@ body:not(.metode) .process{padding-bottom:calc(14vh + var(--ov))}
   @keyframes hop4{40%{transform:translateY(-.13em) rotate(-2deg)}}
 }
 .crew-i{position:relative}
-.crew-i::after{content:"";position:absolute;left:0;top:50%;width:clamp(20px,2.4vw,40px);aspect-ratio:1;margin-top:calc(clamp(20px,2.4vw,40px)/-2);background:var(--lime);-webkit-mask:var(--star) center/contain no-repeat;mask:var(--star) center/contain no-repeat;scale:0;transition:scale .5s cubic-bezier(.3,1.5,.5,1)}
+.crew-i::after{content:"";position:absolute;left:0;top:50%;width:clamp(20px,2.4vw,40px);height:clamp(20px,2.4vw,40px);--t:2.4s;margin-top:calc(clamp(20px,2.4vw,40px)/-2);background:var(--lime);scale:0;transition:scale .5s cubic-bezier(.3,1.5,.5,1)}
 .crew li.act .crew-i{color:transparent}
-.crew li.act .crew-i::after{scale:1;animation:spin 5s linear infinite}
+.crew li.act .crew-i::after{scale:1}
+.crew li:nth-child(2) .crew-i::after{--d:3}.crew li:nth-child(3) .crew-i::after{--d:6}.crew li:nth-child(4) .crew-i::after{--d:8}.crew li:nth-child(5) .crew-i::after{--d:10}
 @media(max-width:560px){.crew-i::after{top:18px}}
 @supports (animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
   /* kartu katalog naik mengikuti guliran */

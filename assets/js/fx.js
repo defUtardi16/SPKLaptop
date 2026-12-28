@@ -137,6 +137,8 @@ qa(".big.split,[data-reveal],.foot-word,.sig").forEach(el=>io.observe(el));
 // animasi berulang hanya berjalan selama bagiannya terlihat di layar
 const see=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("vis",e.isIntersecting)));
 qa(".marquee,.sig,.big").forEach(el=>see.observe(el));
+const word=new IntersectionObserver(es=>es.forEach(e=>{const c=e.target;if(e.isIntersecting)c.style.setProperty("--o",-Math.round(performance.now())+"ms");c.classList.toggle("on",e.isIntersecting)}));
+window.spkWord=word;qa(".marquee-track span").forEach(el=>word.observe(el));
 if(!q("#loader"))setTimeout(()=>document.body.classList.add("ready"),RMx?0:120);
 tracks=qa(".marquee-track");par=qa("[data-speed]");
 const sb=window.spkSoundBtn,tr=q(".top-r");if(sb&&tr&&sb.parentNode!==tr)tr.prepend(sb)}
@@ -187,18 +189,18 @@ if(fine&&!RMx){let on=null;
     qa(".lt",h).map(s=>[s,s.getBoundingClientRect()]).forEach(([s,r])=>{const d=Math.hypot(e.clientX-r.left-r.width/2,(e.clientY-r.top-r.height/2)*.8)/R,k=d<1?(1-d)*(1-d):0;
       s.style.translate=k>.01?`0 ${(-k*.17).toFixed(3)}em`:""})},{passive:true})}
 
-/* ---------- Percikan bintang & cincin klik ---------- */
+/* ---------- Percikan bentuk & cincin klik ---------- */
 window.spkBurst=(x,y,n=14,far=90)=>{if(RMx)return;
   const box=document.createElement("div");box.className="burst";box.dataset.keep="";box.style.left=x+"px";box.style.top=y+"px";
   const C=["var(--lime)","var(--pink)","var(--violet)","#fff","var(--ink)"];
   for(let i=0;i<n;i++){const s=document.createElement("i"),a=i/n*6.283+Math.random()*.5,d=far*(.45+Math.random()*.75),z=Math.max(9,far*.13)*(.7+Math.random()*.9),X=Math.cos(a)*d,Y=Math.sin(a)*d,r=Math.random()*320-160;
-    s.className=i%3?"":"star";s.style.cssText=`width:${z.toFixed(0)}px;height:${z.toFixed(0)}px;background:${C[i%5]}`;box.append(s);
+    s.className="msh";s.style.cssText=`--d:${Math.random()*12|0};width:${z.toFixed(0)}px;height:${z.toFixed(0)}px;background:${C[i%5]}`;box.append(s);
     s.animate([{transform:"translate(-50%,-50%) scale(0)"},{transform:`translate(calc(-50% + ${X.toFixed(0)}px),calc(-50% + ${Y.toFixed(0)}px)) scale(1) rotate(${r.toFixed(0)}deg)`,offset:.45,easing:"ease-in"},{transform:`translate(calc(-50% + ${(X*1.12).toFixed(0)}px),calc(-50% + ${(Y*1.12+far*.55).toFixed(0)}px)) scale(0) rotate(${(r*1.8).toFixed(0)}deg)`}],{duration:750+Math.random()*450,easing:"cubic-bezier(.12,.8,.3,1)",fill:"both"})}
   document.body.append(box);setTimeout(()=>box.remove(),1300)};
 if(!RMx){
   document.addEventListener("pointerdown",e=>{if(e.button)return;const r=document.createElement("i");r.className="ring";r.dataset.keep="";r.style.left=e.clientX+"px";r.style.top=e.clientY+"px";
     document.body.append(r);r.animate([{transform:"translate(-50%,-50%) scale(.2)",opacity:1},{transform:"translate(-50%,-50%) scale(1)",opacity:0}],{duration:520,easing:"cubic-bezier(.2,.7,.2,1)",fill:"both"}).finished.then(()=>r.remove(),()=>r.remove())},{passive:true});
-  document.addEventListener("click",e=>{const g=e.target.closest(".sig");if(g){const r=q(".star",g).getBoundingClientRect();spkBurst(e.clientX||r.left+r.width/2,e.clientY||r.top,26,170);
+  document.addEventListener("click",e=>{const g=e.target.closest(".sig");if(g){const r=q(".msh",g).getBoundingClientRect();spkBurst(e.clientX||r.left+r.width/2,e.clientY||r.top,26,170);
     qa(".lt",g).forEach((s,i)=>s.animate([{transform:"none"},{transform:"translateY(-.16em) rotate(-6deg)",offset:.35},{transform:"none"}],{duration:620,delay:i*45,easing:"cubic-bezier(.3,1.4,.5,1)"}))}})}
 
 /* ---------- Backsound ----------
@@ -311,7 +313,6 @@ let lastY=scrollY,vel=0;
     const sp=1+Math.min(Math.abs(vel)/6,5),dir=vel<-.5?-1:1;
     tracks.forEach(t=>{if(!t.parentNode.classList.contains("vis"))return;const a=t.getAnimations()[0];if(a)a.playbackRate=sp*dir;
       t.style.setProperty("--sk",clamp(-vel*.35,-12,12).toFixed(2)+"deg")});
-    const tr=q(".sig.vis .star");if(tr)tr.style.rotate=(y*.12%360).toFixed(1)+"deg";
     par.forEach(el=>{const r=el.getBoundingClientRect();if(r.bottom<-200||r.top>innerHeight+200)return;
       el.style.translate=`0 ${((r.top+r.height/2-innerHeight/2)*-(+el.dataset.speed)).toFixed(1)}px`})}
   requestAnimationFrame(frame)})();

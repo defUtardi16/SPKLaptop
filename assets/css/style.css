@@ -3,7 +3,6 @@
   --paper:#dadada;--paper2:#ececec;--white:#fff;--ink:#0b0b0c;
   --mute:#5c5c60;--mute-d:#8d8d92;--line:rgba(11,11,12,.13);--line-d:rgba(255,255,255,.13);
   --lime:#d7f45a;--pink:#ff6a9a;--violet:#8070ff;--lilac:#ec93f5;
-  --star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg stroke='%23000' stroke-width='15' stroke-linecap='round'%3E%3Cpath d='M50 9v82M9 50h82M21 21l58 58M79 21L21 79'/%3E%3C/g%3E%3C/svg%3E");
   --r:22px;--ease:cubic-bezier(.22,1,.36,1);--pad:clamp(16px,3vw,40px);
 }
 *{box-sizing:border-box}
@@ -80,7 +79,9 @@ body.ready .hero-foot p{opacity:1;transform:none}
 .marquee{position:relative;z-index:3;background:var(--lime);overflow:hidden;border-block:2px solid var(--ink);transform:rotate(-2.2deg) scale(1.05);margin:-34px 0 -34px}
 .marquee-track{display:flex;width:max-content;animation:mq 34s linear infinite}
 .marquee-track span{font-size:clamp(30px,4.4vw,62px);font-weight:800;text-transform:uppercase;letter-spacing:-.045em;padding:8px 0 10px;white-space:nowrap;line-height:1}
-.marquee-track span::after{content:"";display:inline-block;width:.56em;height:.56em;background:var(--ink);-webkit-mask:var(--star) center/contain no-repeat;mask:var(--star) center/contain no-repeat;margin:0 .42em;vertical-align:-.02em;animation:spin 7s linear infinite}
+.marquee-track span::after{content:"";margin:0 .42em;vertical-align:-.04em}
+.marquee-track span:nth-child(2n)::after{--d:4}
+#marquee span:nth-child(5n+1)::after{--d:0}#marquee span:nth-child(5n+2)::after{--d:3}#marquee span:nth-child(5n+3)::after{--d:6}#marquee span:nth-child(5n+4)::after{--d:8}#marquee span:nth-child(5n)::after{--d:10}
 .marquee:not(.vis) .marquee-track,.marquee:not(.vis) .marquee-track span::after{animation-play-state:paused}
 @keyframes mq{to{transform:translateX(-50%)}}
 
@@ -460,15 +461,13 @@ html.lenis{scroll-behavior:auto}
 @media(max-width:360px){.snd-t{display:none}}
 @media(prefers-reduced-motion:reduce){.spec-panel,.spec-list div,.spec-img img{transition:none!important}.snd.on .snd-bars i{animation:none;height:9px}.snd-run{animation:none}}
 
-/* ---------- Bintang delapan sisi (delapan kriteria): tanda pembuat situs, dipakai juga di teks berjalan ---------- */
-.star{display:inline-block;width:1em;height:1em;background:currentColor;-webkit-mask:var(--star) center/contain no-repeat;mask:var(--star) center/contain no-repeat}
+/* ---------- Bentuk Material (shapes.css): satu putaran, satu bentuk baru ---------- */
 @keyframes spin{to{transform:rotate(360deg)}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .wd{display:inline-block;white-space:nowrap}
 .lt{display:inline-block}
-.big .star{width:.62em;height:.62em;margin-left:.16em;vertical-align:.03em;color:var(--violet);scale:0;transition:scale 1s cubic-bezier(.3,1.5,.5,1) .35s}
-.big.in .star{scale:1}
-.big.vis .star{animation:spin 9s linear infinite}
+.big .msh{width:.68em;height:.68em;margin-left:.16em;vertical-align:.03em;color:var(--violet);scale:0;transition:scale 1s cubic-bezier(.3,1.5,.5,1) .35s}
+.big.in .msh{scale:1}
 
 /* ---------- Nama pembuat situs di paling bawah ---------- */
 .sig{position:relative;margin:clamp(20px,3vw,40px) calc(-1*var(--pad)) -22px;padding:clamp(14px,1.6vw,24px) var(--pad) clamp(14px,1.8vw,28px);color:var(--ink);isolation:isolate;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -478,8 +477,8 @@ html.lenis{scroll-behavior:auto}
 .sig-l{font-size:13px;font-weight:800;text-transform:uppercase}
 .sig-n{display:flex;align-items:center;justify-content:space-between;gap:.2em;font-size:clamp(64px,12.4vw,216px);font-weight:800;letter-spacing:-.05em;line-height:.98;white-space:nowrap}
 .sig-n b{font-weight:800;clip-path:inset(-.3em -.1em -.02em)}
-.sig-n .star{flex:none;width:.78em;height:.78em;scale:0;transition:scale 1s cubic-bezier(.3,1.5,.5,1) .5s}
-.sig.in .star{scale:1}
+.sig-n .msh{flex:none;width:.78em;height:.78em;scale:0;transition:scale 1s cubic-bezier(.3,1.5,.5,1) .5s}
+.sig.in .msh{scale:1}
 .sig .lt{transform:translateY(118%) rotate(8deg);transform-origin:0 100%;transition:transform 1s var(--ease),translate .5s var(--ease);transition-delay:calc(var(--i)*55ms + .3s),0s}
 .sig.in .lt{transform:none}
 .sig.in.vis .lt{animation:hop 4.2s ease-in-out calc(var(--i)*90ms + 2.2s) infinite}
@@ -487,8 +486,7 @@ html.lenis{scroll-behavior:auto}
 
 /* ---------- Percikan & cincin klik ---------- */
 .burst{position:fixed;z-index:240;width:0;height:0;pointer-events:none}
-.burst i{position:absolute;left:0;top:0;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
-.burst i.star{clip-path:none}
+.burst i{position:absolute;left:0;top:0;animation-play-state:paused!important}
 .ring{position:fixed;z-index:241;width:74px;height:74px;border-radius:50%;border:2.5px solid #fff;mix-blend-mode:difference;pointer-events:none}
 
 /* ---------- Gerakan tambahan ---------- */
@@ -501,4 +499,4 @@ html.lenis{scroll-behavior:auto}
   .in .wbar i::after{animation:shine 1.5s ease-in-out calc(var(--k,0)*90ms + 1.5s) 2}
   @keyframes shine{to{transform:translateX(101%)}}
 }
-@media(prefers-reduced-motion:reduce){.sig::before{transform:none}.sig-n .star,.big .star{scale:1}.burst,.ring{display:none}.sp-son,.sp-scan{display:none}}
+@media(prefers-reduced-motion:reduce){.sig::before{transform:none}.sig-n .msh,.big .msh{scale:1}.burst,.ring{display:none}.sp-son,.sp-scan{display:none}}

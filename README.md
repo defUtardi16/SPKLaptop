@@ -34,18 +34,20 @@ Angkanya diatur di konstanta `SV` dalam `assets/js/app.js` dan di bagian `#surve
 - **Kelompok**: daftar anggota di halaman utama. Untuk mengubah nama, sunting `#spTeam` dan `#crew` di `index.html`.
 - **Klik laptop mana pun** (kartu katalog, juara, atau daftar runner-up) untuk membuka panel spesifikasi lengkap: prosesor, GPU, layar, port, konektivitas, baterai, OS, dan lainnya. Di bagian paling bawah ada **link ke halaman resmi produk**.
 - **Backsound**: taruh file lagu (.mp3 dll.) di `assets/audio/`. Nama filenya muncul sebagai judul berjalan di tombol header, misalnya `Capital Cities - Safe And Sound.mp3`. Ganti file = judul ikut ganti. Beberapa file diputar bergantian. Lagu tetap berputar walau di-minimize, pindah tab, atau pindah halaman (beranda dan metode berganti tanpa reload). Tanpa file lagu, tombol suara tidak muncul. Detailnya ada di `assets/audio/README.txt`.
-- Animasi: judul muncul per huruf dan terangkat di dekat kursor, sapuan radar di splash, bagian halaman naik seperti lembaran, grafik survei, percikan bintang saat memberi nilai dan saat laptop terpilih, laptop yang menghadap kursor, kursor kustom, tombol magnet, marquee yang mengikuti kecepatan scroll, kartu bertumpuk, transisi antarhalaman, dan smooth scroll. Animasi berulang hanya berjalan saat terlihat di layar, dan semua animasi mati otomatis kalau perangkat memakai *reduce motion*.
+- Animasi: judul muncul per huruf dan terangkat di dekat kursor, sapuan radar di splash, bagian halaman naik seperti lembaran, grafik survei, percikan bentuk saat memberi nilai dan saat laptop terpilih, laptop yang menghadap kursor, kursor kustom, tombol magnet, marquee yang mengikuti kecepatan scroll, kartu bertumpuk, transisi antarhalaman, dan smooth scroll. Animasi berulang hanya berjalan saat terlihat di layar, dan semua animasi mati otomatis kalau perangkat memakai *reduce motion*.
 
 ## Struktur
 ```
 index.html, metode.html
 assets/css/style.css, live.css, metode.css
+assets/css/shapes.css bentuk Material 3 yang berganti tiap putaran (dibuat oleh tools/shapes.py)
 assets/js/data.js     data laptop, matriks AHP, fungsi AHP & TOPSIS
 assets/js/specs.js    spesifikasi lengkap + link resmi 49 laptop utama
 assets/js/catalog.js  database 669 model 2020–2026 (satu baris = satu laptop)
 assets/js/photos.js   peta foto produk resmi (dibuat otomatis)
 assets/images/db/     foto produk resmi database (WEBP)
 tools/fetch_photos.py pengambil foto produk resmi
+tools/shapes.py       pembuat shapes.css (jenis dan urutan bentuk diatur di ORDER)
 .github/workflows/    GitHub Actions untuk mengambil foto baru
 assets/js/app.js      logika halaman utama (isian, hasil, katalog)
 assets/js/proses.js   panel proses perhitungan

@@ -376,7 +376,7 @@ placeFloats();floats.forEach(f=>f.im.addEventListener("load",placeFloats));
 document.fonts&&document.fonts.ready.then(placeFloats);addEventListener("resize",placeFloats,{signal:SIG});
 
 const words=BR.map(b=>`<span>${b}</span>`).join("");
-$("marquee").innerHTML=words+words;
+$("marquee").innerHTML=words+words;[...$("marquee").children].forEach(s=>spkWord.observe(s));
 
 (function splitWords(el){
   const out=[];
