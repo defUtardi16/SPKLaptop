@@ -9,20 +9,20 @@ const AB=["Hrg","CPU","RAM","SSD","GPU","Bat","Brt","Gar"];
 const WORD=["","tidak penting","kurang penting","cukup penting","penting","sangat penting"];
 const frac=v=>v>=.999?f(v,0):"1/"+Math.round(1/v);
 const STEPS=[
-  ["Nilai darimu","Delapan nilai ini bahan bakunya. Semua angka di langkah berikutnya berasal dari sini."],
-  ["Bandingkan","Nilaimu dibandingkan dua-dua. Selisihnya dibaca di skala Saaty: sama jadi 1, beda satu jadi 3, lalu 5, 7, dan 9. Arah sebaliknya jadi pecahannya."],
-  ["Jadikan bobot","Tiap kolom matriks dibagi jumlahnya, lalu dirata-ratakan per baris. Hasilnya bobot tiap kriteria, totalnya selalu 100%."],
-  ["Saring","Satu titik mewakili satu laptop. Yang tidak memenuhi syaratmu dicoret."],
-  ["Samakan skala","Rupiah, GB, jam, dan kg tidak bisa langsung dijumlah. Tiap nilai dibagi akar jumlah kuadrat kolomnya, lalu dikali bobotmu."],
-  ["Ukur jarak","Tiap laptop diukur jaraknya ke laptop ideal (A⁺) dan ke yang terburuk (A⁻). Yang dicari: pojok kanan atas."],
-  ["Ketemu",""]];
+  ["Nilai kriteria","Delapan nilai berikut merupakan data masukan. Seluruh angka pada langkah selanjutnya diturunkan dari nilai ini."],
+  ["Perbandingan","Nilai setiap kriteria dibandingkan secara berpasangan. Selisih nilai dikonversi ke skala Saaty: nilai yang sama menjadi 1, selisih satu menjadi 3, kemudian 5, 7, dan 9. Perbandingan sebaliknya menggunakan nilai kebalikannya."],
+  ["Pembobotan","Setiap kolom matriks dibagi dengan jumlahnya, kemudian dirata-ratakan per baris. Hasilnya adalah bobot setiap kriteria dengan total 100%."],
+  ["Penyaringan","Satu titik mewakili satu laptop. Laptop yang tidak memenuhi syarat dikeluarkan dari perhitungan."],
+  ["Normalisasi","Rupiah, GB, jam, dan kg tidak dapat dijumlahkan secara langsung. Setiap nilai dibagi akar jumlah kuadrat kolomnya, kemudian dikalikan dengan bobot."],
+  ["Jarak ideal","Setiap laptop diukur jaraknya terhadap solusi ideal positif (A⁺) dan negatif (A⁻). Posisi terbaik berada di pojok kanan atas."],
+  ["Hasil",""]];
 const DUR=[2300,3900,4000,4000,5000,4400,0];
 
 /* ---------- Kerangka ---------- */
 const box=document.createElement("div");
 box.className="proc";box.id="proc";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-labelledby","procT");box.inert=true;
 box.innerHTML=`<i class="proc-wipe" aria-hidden="true"></i>
-<div class="proc-head"><span class="label">Proses hitung</span><div>
+<div class="proc-head"><span class="label">Proses<span> perhitungan</span></span><div>
   <button type="button" class="pill pill-line" id="procPlay">Jeda</button>
   <button type="button" class="pill pill-line" id="procSkip">Lewati</button>
   <button type="button" class="pill pill-white" id="procX">Tutup<i class="x" aria-hidden="true"></i></button></div></div>
@@ -60,8 +60,8 @@ function drawDots(dt,t){
   if(!D.W)return;targets();const {W,H}=D;ctx.clearRect(0,0,W,H);
   if(D.mode==="map"){const m=pad();
     ctx.strokeStyle="rgba(255,255,255,.16)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(m.l,m.t-10);ctx.lineTo(m.l,H-m.b);ctx.lineTo(W-m.r+10,H-m.b);ctx.stroke();
-    ctx.fillStyle="#8d8d92";ctx.font='700 12px "Inter Tight",Arial';ctx.textAlign="right";ctx.fillText("makin dekat ke A⁺ →",W-m.r+10,H-m.b+22);
-    ctx.textAlign="left";ctx.fillText("↑ makin jauh dari A⁻",m.l,m.t-18)}
+    ctx.fillStyle="#8d8d92";ctx.font='700 12px "Inter Tight",Arial';ctx.textAlign="right";ctx.fillText("semakin dekat ke A⁺ →",W-m.r+10,H-m.b+22);
+    ctx.textAlign="left";ctx.fillText("↑ semakin jauh dari A⁻",m.l,m.t-18)}
   D.pts.forEach(q=>{
     if(D.fresh){q.x=q.tx;q.y=q.ty;q.r=0;q.a=0}
     const k=RM?1:1-Math.exp(-dt*q.sp);q.x+=(q.tx-q.x)*k;q.y+=(q.ty-q.y)*k;q.r+=(q.tr-q.r)*k;q.a+=(q.ta-q.a)*k;q.g+=(q.tg-q.g)*k;
@@ -97,9 +97,9 @@ function build(){
   R.adj=m.some(x=>Math.abs(x-1)>.001);
   const o=K.map((_,j)=>j).sort((a,b)=>w[b]-w[a]),mxw=Math.max(...w,...ah.w);R.ord=o;R.mxw=mxw;
   const hi=Math.max(...ah.w),big=K.filter((_,j)=>hi-ah.w[j]<1e-9);
-  R.big=big.length===8?`Semuanya sama besar, ${f(hi*100)}%.`:`Terbesar: <b>${big.join(", ")}</b>, ${big.length>1?"masing-masing ":""}${f(hi*100)}%.`;
+  R.big=big.length===8?`Seluruh kriteria berbobot sama, ${f(hi*100)}%.`:`Bobot terbesar: <b>${big.join(", ")}</b>, ${big.length>1?"masing-masing ":""}${f(hi*100)}%.`;
   S[2].innerHTML=`<div class="p-w">${o.map(j=>`<div class="p-wr"><span>${K[j]}</span><div class="p-wb"><i></i></div><em>${R.adj?"×"+f(m[j],2):""}</em><b></b></div>`).join("")}</div>
-    <div class="p-cr"><div><small>λ maks</small><b data-c="lam"></b></div><div><small>CI</small><b data-c="ci"></b></div><div class="on"><small>CR</small><b data-c="cr"></b></div><p>CR di bawah 0,1 artinya nilaimu konsisten.</p></div>`;
+    <div class="p-cr"><div><small>λ maks</small><b data-c="lam"></b></div><div><small>CI</small><b data-c="ci"></b></div><div class="on"><small>CR</small><b data-c="cr"></b></div><p>CR di bawah 0,1 menunjukkan penilaian konsisten.</p></div>`;
   R.wr=[...S[2].querySelectorAll(".p-wr")].map(e=>({i:e.querySelector("i"),m:e.querySelector("em"),b:e.querySelector("b")}));
   R.cr=Object.fromEntries([...S[2].querySelectorAll("[data-c]")].map(e=>[e.dataset.c,e]));
   // saringan
@@ -117,16 +117,16 @@ function build(){
   S[6].innerHTML=`<div class="p-win"><div class="p-img">${img(a.l)}</div>
     <div class="p-res"><p class="label">Peringkat 1 dari ${list.length}</p><h3>${esc(a.l[0])}</h3><p class="p-v">V = <b></b></p>
     <ol>${list.slice(1,4).map((r,i)=>`<li style="--k:${i}"><span>${i+2}. ${esc(r.l[0])}</span><b>${f(r.s,4)}</b></li>`).join("")}</ol>
-    <div class="p-act"><button type="button" class="pill pill-ink pill-lg" data-end="res">Lihat hasil</button><button type="button" class="pill pill-line pill-lg" data-end="why">Kenapa laptop ini?</button></div></div></div>`;
+    <div class="p-act"><button type="button" class="pill pill-ink pill-lg" data-end="res">Lihat hasil</button><button type="button" class="pill pill-line pill-lg" data-end="why">Alasan pemilihan</button></div></div></div>`;
   R.v=S[6].querySelector(".p-v b");
-  R.why=purp.length?`Bobot AHP dikali penyesuaian tujuan pakai (${esc(purp.join(", "))}), lalu dijumlahkan lagi jadi 100%.`:""}
+  R.why=purp.length?`Bobot AHP dikalikan dengan penyesuaian tujuan penggunaan (${esc(purp.join(", "))}), kemudian dinormalisasi menjadi 100%.`:""}
 
 function pairCap(i,j){
-  const {v,ah}=run;if(i===j)return`${K[i]} dibanding dirinya sendiri selalu <b>1</b>.`;
+  const {v,ah}=run;if(i===j)return`${K[i]} dibandingkan dengan dirinya sendiri selalu bernilai <b>1</b>.`;
   const d=v[i]-v[j],x=ah.M[i][j];
-  return d===0?`${K[i]} (${v[i]}) dan ${K[j]} (${v[j]}) sama penting, jadi <b>1</b>.`
-    :d>0?`${K[i]} (${v[i]}) lawan ${K[j]} (${v[j]}): selisih ${d}, jadi <b>${frac(x)}</b>.`
-    :`${K[i]} (${v[i]}) lawan ${K[j]} (${v[j]}): kebalikannya, jadi <b>${frac(x)}</b>.`}
+  return d===0?`${K[i]} (${v[i]}) dan ${K[j]} (${v[j]}) sama penting, sehingga bernilai <b>1</b>.`
+    :d>0?`${K[i]} (${v[i]}) terhadap ${K[j]} (${v[j]}): selisih ${d}, sehingga bernilai <b>${frac(x)}</b>.`
+    :`${K[i]} (${v[i]}) terhadap ${K[j]} (${v[j]}): nilai kebalikan, sehingga bernilai <b>${frac(x)}</b>.`}
 const setCap=h=>{if(stamp===h)return;stamp=h;cap.innerHTML=h;if(!RM)cap.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],{duration:380,easing:"cubic-bezier(.22,1,.36,1)"})};
 
 /* ---------- Gambar adegan pada posisi p ---------- */
@@ -134,7 +134,7 @@ const DRAW=[
   p=>{R.in.forEach((e,j)=>{const n=Math.round(clamp(p*1.5*8-j,0,1)*run.v[j]);e.style.setProperty("--n",n);e.classList.toggle("on",n>=run.v[j]);
       [...e.querySelectorAll("i")].forEach((x,k)=>x.classList.toggle("on",k<n))});
     const t=Math.max(...run.v),g=K.filter((_,j)=>run.v[j]===t);
-    setCap(g.length===8?`Semua kriteria kamu nilai ${t}, jadi bobot awalnya sama rata.`:`Nilai tertinggimu <b>${t}</b> (${WORD[t]}): ${g.join(", ")}.`)},
+    setCap(g.length===8?`Seluruh kriteria bernilai ${t} sehingga bobot awalnya merata.`:`Nilai tertinggi <b>${t}</b> (${WORD[t]}): ${g.join(", ")}.`)},
   p=>{const n=Math.ceil(clamp(p*1.7)*64);R.mx.forEach((c,i)=>c.classList.toggle("on",i<n));
     const [i,j]=R.pin||R.pairs[Math.min(2,Math.floor(p*3))];R.mx.forEach(c=>c.classList.toggle("pick",+c.dataset.i===i&&+c.dataset.j===j));setCap(pairCap(i,j))},
   p=>{const {ah,w}=run,a=ease(clamp(p*3.2)),b=R.adj?ease(clamp((p-.52)*3.6)):0;
@@ -144,23 +144,23 @@ const DRAW=[
   p=>{const st=run.steps,n=st.length,k=Math.min(n,Math.floor(p*1.25*(n+1)));D.mode="grid";D.stage=k;
     const now=k?st[k-1].left:L.length;if(R.k!==k){R.from=R.k==null||k<R.k?L.length:R.show;R.k=k;R.t0=performance.now()}
     const q=RM?1:clamp((performance.now()-R.t0)/420);R.show=Math.round(lerp(R.from,now,ease(q)));R.n.textContent=R.show;
-    setCap(n?`<ul class="p-rules">${st.map((s,i)=>`<li class="${i<k?"on":""}"><span>${s.n}</span><b>${i<k?"−"+s.cut:""}</b></li>`).join("")}</ul>`:"Tidak ada syarat tambahan, semua laptop ikut dihitung.")},
+    setCap(n?`<ul class="p-rules">${st.map((s,i)=>`<li class="${i<k?"on":""}"><span>${s.n}</span><b>${i<k?"−"+s.cut:""}</b></li>`).join("")}</ul>`:"Tidak ada syarat tambahan. Seluruh laptop diikutsertakan dalam perhitungan.")},
   p=>{const ph=p<.2?0:p<.46?1:p<.74?2:3,q=ph===1?ease(clamp((p-.2)*5)):ph===2?ease(clamp((p-.46)*5)):1;
     R.tb.dataset.ph=ph;
     R.td.forEach((r,i)=>r.forEach((td,j)=>{const x=R.raw[i][j],rr=R.T[i].R[j],y=R.T[i].V[j];
       td.textContent=ph===0?fmt(x,j):ph===1?(q<1?f(lerp(x,rr,q),x>2&&q<.9?1:3):f(rr,3)):f(lerp(rr,y,ph===2?q:1),4);
       td.classList.toggle("best",ph===3&&run.ip[j]!==run.im[j]&&y===run.ip[j])}));
-    setCap(["Nilai asli dari spesifikasi. Satuannya masih campur.","r = x ÷ √(jumlah x² satu kolom). Sekarang skalanya sama.","y = bobot × r. Kriteria yang kamu nilai tinggi pengaruhnya makin besar.",`A⁺ dan A⁻ diambil dari ${run.list.length} laptop yang lolos. Harga dan berat: yang kecil yang terbaik.`][ph])},
+    setCap(["Nilai asli dari spesifikasi dengan satuan yang berbeda-beda.","r = x ÷ √(jumlah x² satu kolom). Seluruh kriteria kini berskala sama.","y = bobot × r. Kriteria dengan nilai tinggi memiliki pengaruh lebih besar.",`A⁺ dan A⁻ ditentukan dari ${run.list.length} laptop yang memenuhi syarat. Untuk harga dan berat, nilai terkecil adalah yang terbaik.`][ph])},
   p=>{D.mode="map";D.stage=99;D.hot=p>.42?1:0;const a=run.list[0];
     setCap(p>.42?`V = D⁻ ÷ (D⁺ + D⁻)<br>${f(a.dn,6)} ÷ (${f(a.dp,6)} + ${f(a.dn,6)}) = <b>${f(a.s,4)}</b>`:`${run.list.length} laptop dipetakan menurut D⁺ dan D⁻.`)},
-  ()=>{const q=RM?1:clamp((performance.now()-R.w0)/1200);R.v.textContent=f(run.list[0].s*ease(q),4);setCap(`${L.length} laptop diperiksa, ${run.list.length} lolos syarat, dan ini yang paling dekat dengan idealmu.`)}];
+  ()=>{const q=RM?1:clamp((performance.now()-R.w0)/1200);R.v.textContent=f(run.list[0].s*ease(q),4);setCap(`Dari ${L.length} laptop, ${run.list.length} memenuhi syarat. Laptop ini memiliki nilai preferensi tertinggi.`)}];
 box.addEventListener("pointerover",e=>{const c=e.target.closest(".pmx .c");R.pin=c?[+c.dataset.i,+c.dataset.j]:null;if(cur===1)DRAW[1](p)});
 
 /* ---------- Pemutar ---------- */
 function show(i,at=0){
   i=clamp(i,0,6);const first=i!==cur;cur=i;p=RM?1:at;stamp=null;R.k=null;R.pin=null;D.hover=-1;tip.classList.remove("on");
   box.dataset.s=i;S.forEach((s,k)=>{s.classList.toggle("on",k===i);s.inert=k!==i});cv.classList.toggle("on",i===3||i===5);
-  $("procK").textContent=`Langkah ${i+1} dari 7`;$("procT").textContent=i===6?"Ini laptopmu":STEPS[i][0];$("procD").textContent=STEPS[i][1];
+  $("procK").textContent=`Langkah ${i+1} dari 7`;$("procT").textContent=i===6?"Laptop terpilih":STEPS[i][0];$("procD").textContent=STEPS[i][1];
   if(first&&!RM)[$("procT"),$("procD")].forEach((e,k)=>e.animate([{opacity:0,transform:"translateY(34px)"},{opacity:1,transform:"none"}],{duration:760,delay:k*80,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"}));
   if(i===5||i===3)D.mode=i===3?"grid":"map";
   if(i===6){R.w0=performance.now();setPlay(false)}

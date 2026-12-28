@@ -52,7 +52,7 @@ function showPair(n){
   $("pairA").classList.toggle("win",left);$("pairB").classList.toggle("win",!left);
   const idx=left?8-(m-1):8+(m-1);
   $("saatyDot").style.setProperty("--p",((idx+.5)/17*100).toFixed(2)+"%");
-  $("pairCap").innerHTML=`Rata-rata 15 responden: <b>${left?K[a]:K[b]}</b> ${f(m,2)} kali lebih penting dari ${(left?K[b]:K[a]).toLowerCase()}.`}
+  $("pairCap").innerHTML=`Rata-rata 15 responden: <b>${left?K[a]:K[b]}</b> ${f(m,2)} kali lebih penting daripada ${(left?K[b]:K[a]).toLowerCase()}.`}
 
 // 3. matriks
 const cells=[];
@@ -69,7 +69,7 @@ const mx=byW[0].w;
 $("simW").innerHTML=byW.map((c,n)=>`<div class="wrow" style="--k:${n}"><span>${c.k}</span><div class="wbar"><i style="--w:${(c.w/mx*100).toFixed(1)}%"></i></div><b>${f(c.w*100)}%</b></div>`).join("");
 
 /* ===== TOPSIS ===== */
-const SAMPLE=[["Lenovo IdeaPad Slim 5","Murah"],["ASUS TUF Gaming A15","Gaming"],["Apple MacBook Air M3","Ringan"],["Lenovo ThinkPad T14 Gen 4","Bisnis"]];
+const SAMPLE=[["Lenovo IdeaPad Slim 5","Ekonomis"],["ASUS TUF Gaming A15","Gaming"],["Apple MacBook Air M3","Ringan"],["Lenovo ThinkPad T14 Gen 4","Bisnis"]];
 const list=SAMPLE.map(s=>L.find(l=>l[0]===s[0]));
 const T=topsis(list,W0);
 const short=l=>l[0].slice(l.brand.length+1).replace(" Gen 4","");
@@ -88,7 +88,7 @@ ${list.map((l,i)=>`<tr><td>${esc(short(l))}</td>${ABBR.map(()=>"<td></td>").join
 <tr class="ideal n"><td>A⁻ terburuk</td>${T.im.map(v=>`<td>${f(v,4)}</td>`).join("")}</tr></tbody>`;
 const dmRows=[...document.querySelectorAll("#dm tbody tr:not(.wr):not(.ideal)")].map(tr=>[...tr.children].slice(1));
 const wRow=document.querySelector("#dm .wr");
-const CAP=["","Satuannya campur aduk: juta rupiah, skor, GB, jam, kg, tahun.","r = x ÷ √(jumlah x² satu kolom)","y = bobot × r","Hijau = terbaik (A⁺), merah muda = terburuk (A⁻)"];
+const CAP=["","Satuan: juta rupiah, skor, GB, jam, kg, dan tahun.","r = x ÷ √(jumlah x² satu kolom)","y = bobot × r","Hijau = terbaik (A⁺), merah muda = terburuk (A⁻)"];
 let dmKey="";
 function table(s,p){
   const e=ease(clamp(p*1.7)),key=s+":"+e.toFixed(3);if(key===dmKey)return;dmKey=key;

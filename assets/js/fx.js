@@ -119,10 +119,12 @@ qa(".big,.m-title .line>span").forEach(h=>{
   let i=0;const walk=n=>{[...n.childNodes].forEach(c=>{
     if(c.nodeType===3){const parts=c.textContent.split(/(\s+)/);const frag=document.createDocumentFragment();
       parts.forEach(p=>{if(!p)return;if(/^\s+$/.test(p)){frag.append(" ");return}
-        const o=document.createElement("span");o.className="wl";const s=document.createElement("span");s.textContent=p;s.style.setProperty("--i",i++);o.append(s);frag.append(o)});
+        const o=document.createElement("span");o.className="wl";
+        [...p].forEach(c=>{const s=document.createElement("span");s.textContent=c;s.style.setProperty("--i",i++);o.append(s)});frag.append(o)});
       c.replaceWith(frag)}
     else if(c.nodeType===1&&c.tagName!=="BR")walk(c)})};
-  walk(h);h.classList.add("split")});
+  const t=h.innerHTML.replace(/<br>/g," ").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim();walk(h);h.classList.add("split");
+  h.setAttribute("aria-label",t);[...h.children].forEach(c=>c.setAttribute("aria-hidden","true"))});   // pembaca layar membaca kalimat utuh, bukan per huruf
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.15,rootMargin:"0px 0px -5% 0px"});
 qa(".big.split,[data-reveal]").forEach(el=>io.observe(el));
 if(!q("#loader"))setTimeout(()=>document.body.classList.add("ready"),RMx?0:120);
@@ -161,7 +163,7 @@ if(fine&&!RMx){
     qa(".magnet-on").forEach(el=>{if(el!==m){el.classList.remove("magnet-on");el.style.translate=""}});
     if(m){const r=m.getBoundingClientRect();m.classList.add("magnet-on");
       m.style.translate=`${((e.clientX-r.left-r.width/2)*.28).toFixed(1)}px ${((e.clientY-r.top-r.height/2)*.4).toFixed(1)}px`}
-    const t=e.target.closest(".num,.m-card,.winner-img,.scard-media");
+    const t=e.target.closest(".m-card,.winner-img,.scard-media");
     qa(".tilt-on").forEach(el=>{if(el!==t){el.classList.remove("tilt-on");el.style.transform=""}});
     if(t){const r=t.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;t.classList.add("tilt-on");
       t.style.transform=`perspective(900px) rotateX(${(-py*8).toFixed(2)}deg) rotateY(${(px*10).toFixed(2)}deg) scale(1.015)`}},{passive:true})}
