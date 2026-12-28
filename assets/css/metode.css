@@ -44,6 +44,8 @@ body.ready .m-in{opacity:1;transform:none}
 .step h3,.step p:last-child{transform:translateY(18px);transition:transform .8s var(--ease)}
 .step.on h3,.step.on p:last-child{transform:none}
 
+.step .step-n{margin-top:14px;padding-top:12px;border-top:1px solid var(--line-d);font-size:14px;color:var(--mute-d)}
+
 /* AHP: kriteria */
 .crit-cloud{position:relative;width:100%;height:100%;max-width:560px}
 .chip-f{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;padding:.42em .9em;border-radius:999px;background:var(--bg,#fff);color:var(--ink);font-weight:800;text-transform:uppercase;letter-spacing:-.03em;font-size:calc(var(--fs)*var(--z,1));white-space:nowrap;scale:0;rotate:var(--r);transition:scale .9s var(--ease),rotate .9s var(--ease);transition-delay:calc(var(--k)*70ms)}

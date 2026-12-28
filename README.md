@@ -5,27 +5,36 @@ Situs statis (tanpa build) untuk membantu memilih laptop dengan metode **AHP** (
 **Kelompok:** Agatha Pricelea Cahya Pradnya (1104230054), Lia Ananda (102052400040), Noor Jannah (102052400094), Nabiilah Selena Putri (102052430005), Nobel Pradnya Cahyanto (102052400077). Situs oleh Astrix16.
 
 ## Halaman
-- `index.html`: isian kebutuhan (tujuan pakai, nilai 1–5 untuk 8 kriteria, anggaran), rekomendasi, katalog 718 laptop dengan filter merek, seri, kategori, tahun rilis, RAM, dan harga, dimuat bertahap 24 kartu (bisa dibandingkan sampai 3), bobot AHP, langkah TOPSIS, dan hasil survei.
+- `index.html`: isian kebutuhan (tujuan penggunaan, nilai 1–5 untuk 8 kriteria, anggaran), rekomendasi, katalog 718 laptop dengan filter merek, seri, kategori, tahun rilis, RAM, dan harga, dimuat bertahap 24 kartu (bisa dibandingkan sampai 3), bobot AHP, langkah TOPSIS, hasil survei per bagian, dan tim penyusun.
 - `metode.html`: penjelasan singkat AHP dan TOPSIS dengan simulasi yang berjalan saat di-scroll.
 
 ## Cara bobot dihitung
 Semua berjalan di browser, tidak ada angka bobot yang disalin dari Excel.
 1. Pengguna memberi nilai 1 (tidak penting) sampai 5 (sangat penting) untuk tiap kriteria.
-2. Nilai dibandingkan dua-dua. Selisih 0, 1, 2, 3, 4 menjadi 1, 3, 5, 7, 9 di skala Saaty; arah sebaliknya memakai kebalikannya.
+2. Nilai dibandingkan secara berpasangan. Selisih 0, 1, 2, 3, 4 menjadi 1, 3, 5, 7, 9 di skala Saaty; arah sebaliknya memakai kebalikannya.
 3. Tiap kolom matriks dibagi jumlahnya, lalu dirata-ratakan per baris (rumus yang sama dengan file Excel). λ maks, CI, dan CR ikut dihitung.
-4. Bobot dikali penyesuaian tujuan pakai, lalu dijadikan 100% lagi.
-5. Laptop yang lolos syarat diperingkat dengan TOPSIS.
+4. Bobot dikalikan dengan penyesuaian tujuan penggunaan, kemudian dinormalisasi menjadi 100%.
+5. Laptop yang memenuhi syarat diperingkat dengan TOPSIS.
 
 Untuk semua kombinasi jawaban, CR paling besar 0,040, jadi selalu di bawah batas 0,1. Matriks 15 responden dari Excel tetap ada sebagai pembanding di bagian Bobot AHP dan dipakai katalog sebelum pengguna mengisi nilai. Hasilnya sama dengan Excel (CR 0,0113).
 
+Kuesioner tidak memuat perbandingan baterai dan berat, sehingga nilainya diasumsikan 1 (sama penting).
+
+## Hasil survei (15 responden)
+Angkanya diatur di konstanta `SV` dalam `assets/js/app.js` dan di bagian `#survei` pada `index.html`.
+- **A. Masalah pengguna:** 13 dari 15 pernah kesulitan memilih laptop. Cara memilih terbanyak: membandingkan spesifikasi secara mandiri (5) dan membaca ulasan (4).
+- **B. Kebutuhan terhadap website:** jumlah responden yang menjawab cukup membutuhkan sampai sangat membutuhkan untuk setiap fitur.
+- **C. Bentuk hasil yang diminati:** tabel perbandingan (7) dan peringkat dilengkapi tabel (6).
+
 ## Fitur
-- **Panel proses hitung**: setelah tombol hitung ditekan, tujuh langkah diputar dengan angka asli pengguna, dari nilai sampai laptop terpilih. Bisa dijeda, dilewati, diulang, atau dipilih per langkah.
-- **Alasan terpilih**: muncul hanya kalau tombol "Kenapa laptop ini?" ditekan.
-- **Bobot live**: bagian "Apa yang paling penting?" berubah setiap kali satu nilai diisi.
-- **Splash screen**: memuat font dan foto sebelum halaman dibuka.
+- **Panel proses perhitungan**: setelah tombol hitung ditekan, tujuh langkah diputar dengan angka asli pengguna, dari nilai sampai laptop terpilih. Bisa dijeda, dilewati, diulang, atau dipilih per langkah.
+- **Alasan pemilihan**: muncul hanya setelah tombol "Alasan pemilihan" ditekan.
+- **Bobot langsung**: bagian "Bobot kriteria" berubah setiap kali satu nilai diisi.
+- **Splash screen**: memuat font dan foto sambil menampilkan nama tim satu per satu. Situs dibuka setelah pengguna mengeklik, mengetuk, atau menekan Enter.
+- **Tim penyusun**: daftar anggota di halaman utama. Untuk mengubah nama, sunting `#spTeam` dan `#crew` di `index.html`.
 - **Klik laptop mana pun** (kartu katalog, juara, atau daftar runner-up) untuk membuka panel spesifikasi lengkap: prosesor, GPU, layar, port, konektivitas, baterai, OS, dan lainnya. Di bagian paling bawah ada **link ke halaman resmi produk**.
 - **Backsound**: taruh file lagu (.mp3 dll.) di `assets/audio/`. Nama filenya muncul sebagai judul berjalan di tombol header, misalnya `Capital Cities - Safe And Sound.mp3`. Ganti file = judul ikut ganti. Beberapa file diputar bergantian. Lagu tetap berputar walau di-minimize, pindah tab, atau pindah halaman (beranda dan metode berganti tanpa reload). Tanpa file lagu, tombol suara tidak muncul. Detailnya ada di `assets/audio/README.txt`.
-- Animasi: judul muncul per kata, kursor kustom, tombol magnet, marquee yang mengikuti kecepatan scroll, kartu bertumpuk, transisi antarhalaman, dan smooth scroll. Semua animasi mati otomatis kalau perangkat memakai *reduce motion*.
+- Animasi: judul muncul per huruf, bagian halaman naik seperti lembaran, grafik survei, kursor kustom, tombol magnet, marquee yang mengikuti kecepatan scroll, kartu bertumpuk, transisi antarhalaman, dan smooth scroll. Semua animasi mati otomatis kalau perangkat memakai *reduce motion*.
 
 ## Struktur
 ```
@@ -39,7 +48,7 @@ assets/images/db/     foto produk resmi database (WEBP)
 tools/fetch_photos.py pengambil foto produk resmi
 .github/workflows/    GitHub Actions untuk mengambil foto baru
 assets/js/app.js      logika halaman utama (isian, hasil, katalog)
-assets/js/proses.js   panel proses hitung
+assets/js/proses.js   panel proses perhitungan
 assets/js/splash.js   splash screen dan pemuat aset
 assets/js/radar.js    grafik segi delapan
 assets/js/metode.js   simulasi scroll di metode.html
@@ -54,7 +63,7 @@ assets/audio/         taruh file lagu di sini (opsional)
 3. Tunggu 1–2 menit, situs tersedia di `https://<username>.github.io/<nama-repo>/`.
 
 ## Catatan data
-Harga dan skor adalah perkiraan. Spesifikasi diringkas dari halaman resmi produsen (Lenovo PSREF, ASUS/ROG, Acer, HP, Dell, MSI, Apple, Samsung, Huawei, Axioo) untuk konfigurasi yang umum dijual. Detail bisa berbeda per varian/SKU, jadi cek lagi sebelum membeli. Perbarui data di `assets/js/data.js` dan `assets/js/specs.js`.
+Harga dan skor adalah perkiraan. Spesifikasi diringkas dari halaman resmi produsen (Lenovo PSREF, ASUS/ROG, Acer, HP, Dell, MSI, Apple, Samsung, Huawei, Axioo) untuk konfigurasi yang umum dijual. Detail bisa berbeda per varian/SKU, sehingga perlu diperiksa kembali sebelum pembelian. Perbarui data di `assets/js/data.js` dan `assets/js/specs.js`.
 
 ### Database 2020–2026 (`assets/js/catalog.js`)
 - Berisi 669 model tambahan (Lenovo 191, ASUS 133, Acer 86, HP 70, Dell 67, MSI 50, Apple 24, Samsung 20, Huawei 19, Axioo 9), total 718 bersama 49 laptop utama.
