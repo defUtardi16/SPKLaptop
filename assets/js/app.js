@@ -93,7 +93,8 @@ function live(){
 $("form").addEventListener("change",e=>{
   const m=/^lk(\d)$/.exec(e.target.name||"");
   if(m){lk[+m[1]]=+e.target.value;try{sessionStorage.setItem("spk-lk",JSON.stringify(lk))}catch(x){}
-    if(!RM)e.target.nextElementSibling.animate([{transform:"scale(.7)"},{transform:"scale(1.18)"},{transform:"none"}],{duration:420,easing:"cubic-bezier(.22,1,.36,1)"})}
+    if(!RM)e.target.nextElementSibling.animate([{transform:"scale(.7)"},{transform:"scale(1.18)"},{transform:"none"}],{duration:420,easing:"cubic-bezier(.22,1,.36,1)"});
+    const r=e.target.nextElementSibling.getBoundingClientRect();spkBurst(r.left+r.width/2,r.top+r.height/2,8,44)}
   readPurp();live()});
 
 /* Saring, hitung TOPSIS, lalu siapkan bahan untuk panel proses */
@@ -383,10 +384,9 @@ $("marquee").innerHTML=words+words;
   el.innerHTML=out.join("")})($("manifesto"));
 const mWords=[...document.querySelectorAll("#manifesto .w")];
 
-const fw=$("footWord");fw.innerHTML=[...fw.textContent].map((c,i)=>`<span style="--k:${i}" aria-hidden="true">${c}</span>`).join("");
 $("year").textContent="© "+new Date().getFullYear();
 
-/* ---------- Tim penyusun: baris di tengah layar menyala, kursor mengambil alih ---------- */
+/* ---------- Kelompok: baris di tengah layar menyala, kursor mengambil alih ---------- */
 const crew=[...$("crew").children];let crewHov=null;
 $("crew").addEventListener("pointerover",e=>{if(e.pointerType==="mouse"){crewHov=e.target.closest("li");crewLight()}});
 $("crew").addEventListener("pointerleave",()=>{crewHov=null;crewLight()});
@@ -408,15 +408,19 @@ document.querySelectorAll("[data-reveal],#footWord").forEach(el=>io.observe(el))
 
 /* ---------- Loop scroll & parallax ---------- */
 const cards=[...document.querySelectorAll(".scard")];
-let mx=0,my=0,cx=0,cy=0,vh=innerHeight;
+let mx=0,my=0,cx=0,cy=0,vh=innerHeight,px=-1,py=-1;
 addEventListener("resize",()=>{vh=innerHeight},{signal:SIG});
-addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true,signal:SIG});
+addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;px=e.clientX;py=e.clientY;mx=px/innerWidth-.5;my=py/innerHeight-.5},{passive:true,signal:SIG});
+const clampN=(x,a,b)=>Math.min(Math.max(x,a),b);
 function frame(){
   if(SIG&&SIG.aborted)return;
   const sy=scrollY;
   if(sy<vh*1.2){cx+=(mx-cx)*.06;cy+=(my-cy)*.06;
     // saat digulir foto menyebar ke luar, menjauhi judul
-    floats.forEach(({el,d,k,up})=>{el.style.translate=`${(-cx*16*d+k*sy*.5).toFixed(1)}px ${(-cy*8*d-(up?sy*.1:0)).toFixed(1)}px`})}
+    floats.forEach(({el,d,k,up})=>{el.style.translate=`${(-cx*16*d+k*sy*.5).toFixed(1)}px ${(-cy*8*d-(up?sy*.1:0)).toFixed(1)}px`});
+    // laptop menghadap ke arah kursor
+    if(px>=0)floats.forEach(f=>{const {el}=f,w=innerWidth,X=clampN((px-el.offsetLeft-el.offsetWidth/2)/w*46,-20,20),Y=clampN((py+sy-el.offsetTop-el.offsetHeight/2)/vh*-34,-16,16);
+      f.a=(f.a||0)+(X-(f.a||0))*.08;f.b=(f.b||0)+(Y-(f.b||0))*.08;el.style.transform=`perspective(700px) rotateY(${f.a.toFixed(2)}deg) rotateX(${f.b.toFixed(2)}deg)`})}
   // kata manifesto menyala satu per satu
   const mr=$("manifesto").getBoundingClientRect();
   if(mr.top<vh&&mr.bottom>0){const p=Math.min(Math.max((vh*.82-mr.top)/(mr.height+vh*.25),0),1),n=Math.round(p*mWords.length);

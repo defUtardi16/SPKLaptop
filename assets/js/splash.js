@@ -10,6 +10,9 @@ window.spkSplash=function(start){
   const top=Math.max(...W0),shape=W0.map(w=>.28+.72*w/top);   // bentuk akhirnya = bobot 15 responden
   const rad=spkRadar($("spRadar"),["a"]);
   const lab=[...box.querySelectorAll(".rd-t")];
+  // sapuan radar selama memuat, lalu denyut segi delapan setelah siap
+  const oct=[0,1,2,3,4,5,6,7].map(i=>rad.pt(i,1).map(v=>v.toFixed(1)).join(",")).join(" ");
+  $("spRadar").insertAdjacentHTML("afterbegin",`<path class="sp-scan" d="M0 0L0 -120A120 120 0 0 1 84.9 -84.9Z"/><polygon class="sp-son" points="${oct}"/><polygon class="sp-son b" points="${oct}"/>`);
   $("spGoT").textContent=matchMedia("(hover:hover) and (pointer:fine)").matches?"Klik untuk masuk":"Ketuk untuk masuk";
   // selama splash terbuka, isi halaman di belakangnya tidak bisa dijangkau tombol Tab
   const off=[...document.body.children].filter(e=>e!==box&&!e.inert&&!("keep" in e.dataset));off.forEach(e=>e.inert=true);
@@ -40,14 +43,24 @@ window.spkSplash=function(start){
   function ready(){
     if(state!=="load")return;state="ready";
     box.classList.add("ready");btn.disabled=false;box.dataset.cursor="Masuk";
-    btn.focus({preventScroll:true,focusVisible:false})}
-  box.addEventListener("click",()=>{if(state!=="ready")return;state="out";
+    btn.focus({preventScroll:true,focusVisible:false});if(!RM)requestAnimationFrame(alive)}
+
+  /* Sambil menunggu diklik, grafik bernapas dan sudut terdekat tertarik ke arah kursor */
+  let ma=null,mk=0;
+  box.addEventListener("pointermove",e=>{const r=$("spRadar").getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+    ma=Math.atan2(y,x);mk=Math.max(0,1-Math.hypot(x,y)/(r.width*1.1))},{passive:true});
+  function alive(t){if(state!=="ready")return;
+    rad.now(0,rad.cur[0].map((c,i)=>{const d=ma===null?0:Math.max(0,Math.cos(ma-(-Math.PI/2+i*Math.PI/4)));
+      const goal=Math.min(shape[i]*(1+.05*Math.sin(t/520+i*.8))+.5*mk*d**5,1.04);return c+(goal-c)*.12}));
+    requestAnimationFrame(alive)}
+  box.addEventListener("click",e=>{if(state!=="ready")return;state="out";const g=btn.getBoundingClientRect();
+    spkBurst(e.clientX||g.left+g.width/2,e.clientY||g.top+g.height/2,24,150);
     delete box.dataset.cursor;const c=document.querySelector(".cur-lab"),d=document.querySelector(".cur");c&&c.classList.remove("show");d&&d.classList.remove("hide");
     if(RM){enter();box.remove()}else leave()});
 
   function leave(){
-    const vw=innerWidth,vh=innerHeight,r=$("spRadar").getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,k=Math.min(r.width/380,r.height/304);
-    const poly=m=>`polygon(${shape.map((s,i)=>{const [x,y]=rad.pt(i,s);return`${(cx+x*k*m).toFixed(1)}px ${(cy+y*k*m).toFixed(1)}px`}).join(",")})`;
+    const vw=innerWidth,vh=innerHeight,r=$("spRadar").getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,k=Math.min(r.width/380,r.height/304),now=rad.cur[0].slice();
+    const poly=m=>`polygon(${now.map((s,i)=>{const [x,y]=rad.pt(i,s);return`${(cx+x*k*m).toFixed(1)}px ${(cy+y*k*m).toFixed(1)}px`}).join(",")})`;
     const far=Math.hypot(vw,vh)*2.4/(120*k*Math.min(...shape));
     box.classList.add("out");fill.style.visibility="visible";
     const grow=fill.animate([{clipPath:poly(1)},{clipPath:poly(far)}],{duration:900,delay:120,easing:"cubic-bezier(.7,0,.25,1)",fill:"both"});

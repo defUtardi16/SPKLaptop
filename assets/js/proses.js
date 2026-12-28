@@ -163,7 +163,7 @@ function show(i,at=0){
   $("procK").textContent=`Langkah ${i+1} dari 7`;$("procT").textContent=i===6?"Laptop terpilih":STEPS[i][0];$("procD").textContent=STEPS[i][1];
   if(first&&!RM)[$("procT"),$("procD")].forEach((e,k)=>e.animate([{opacity:0,transform:"translateY(34px)"},{opacity:1,transform:"none"}],{duration:760,delay:k*80,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"}));
   if(i===5||i===3)D.mode=i===3?"grid":"map";
-  if(i===6){R.w0=performance.now();setPlay(false)}
+  if(i===6){R.w0=performance.now();setPlay(false);setTimeout(()=>{const e=S[6].querySelector(".p-img");if(!e||!box.classList.contains("open"))return;const r=e.getBoundingClientRect();spkBurst(r.left+r.width/2,r.top+r.height/2,34,Math.min(r.width*.75,300))},620)}
   nav.forEach((b,k)=>{b.classList.toggle("done",k<i);b.classList.toggle("on",k===i);b.setAttribute("aria-current",k===i?"step":"false");b.querySelector("b").style.transform=`scaleX(${k<i||i===6?1:0})`});
   $("procSkip").hidden=i===6;$("procPlay").hidden=RM;
   if(i<6){const n=nav[i];n.parentNode.scrollTo({left:n.offsetLeft-20,behavior:RM?"auto":"smooth"})}

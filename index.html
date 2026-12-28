@@ -10,8 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=20261229c">
-<link rel="stylesheet" href="assets/css/live.css?v=20261229c">
+<link rel="stylesheet" href="assets/css/style.css?v=20261229d">
+<link rel="stylesheet" href="assets/css/live.css?v=20261229d">
 <noscript><style>.splash{display:none}body.is-loading{overflow:auto}</style></noscript>
 </head>
 <body class="is-loading">
@@ -20,18 +20,18 @@
 <div class="splash" id="loader" role="dialog" aria-label="Pembuka situs">
   <p class="sp-top"><span>SPK / Pemilihan laptop</span><span id="spStatus" role="status">Menyiapkan</span></p>
   <div class="sp-team">
-    <p class="label">Tim penyusun</p>
+    <p class="label">Kelompok</p>
     <ol id="spTeam">
-      <li><b><i>Agatha Pricelea Cahya Pradnya</i></b><span>1104230054</span></li>
-      <li><b><i>Lia Ananda</i></b><span>102052400040</span></li>
-      <li><b><i>Noor Jannah</i></b><span>102052400094</span></li>
-      <li><b><i>Nabiilah Selena Putri</i></b><span>102052430005</span></li>
-      <li><b><i>Nobel Pradnya Cahyanto</i></b><span>102052400077</span></li>
+      <li><b><i data-chars>Agatha Pricelea Cahya Pradnya</i></b><span>1104230054</span></li>
+      <li><b><i data-chars>Lia Ananda</i></b><span>102052400040</span></li>
+      <li><b><i data-chars>Noor Jannah</i></b><span>102052400094</span></li>
+      <li><b><i data-chars>Nabiilah Selena Putri</i></b><span>102052430005</span></li>
+      <li><b><i data-chars>Nobel Pradnya Cahyanto</i></b><span>102052400077</span></li>
     </ol>
   </div>
   <svg class="sp-radar" id="spRadar" aria-hidden="true"></svg>
   <button class="sp-go" id="spGo" type="button" disabled><span id="spGoT">Klik untuk masuk</span><i aria-hidden="true">→</i></button>
-  <p class="sp-by">Situs oleh <b>Astrix16</b></p>
+  <p class="sp-by"><span>Situs oleh</span><b><i class="star" aria-hidden="true"></i><span data-chars>Astrix16</span></b></p>
   <span class="sp-num" id="loaderNum" aria-hidden="true">0</span>
   <i class="sp-fill" id="spFill" aria-hidden="true"></i>
 </div>
@@ -62,7 +62,7 @@ addEventListener("error",function(e){var s=document.getElementById("spStatus"),l
     <li style="--i:2"><a href="#ahp"><small>03</small>Bobot AHP</a></li>
     <li style="--i:3"><a href="#topsis"><small>04</small>Perhitungan TOPSIS</a></li>
     <li style="--i:4"><a href="#survei"><small>05</small>Survei</a></li>
-    <li style="--i:5"><a href="#tim"><small>06</small>Tim penyusun</a></li>
+    <li style="--i:5"><a href="#tim"><small>06</small>Kelompok</a></li>
     <li style="--i:6"><a href="metode.html"><small>07</small>Simulasi metode</a></li>
   </ul>
   <div class="menu-foot"><span>Sistem pendukung keputusan</span><span>Teknik Industri</span></div>
@@ -280,8 +280,8 @@ addEventListener("error",function(e){var s=document.getElementById("spStatus"),l
 
   <section class="sec white" id="tim">
     <div class="sec-head">
-      <p class="label" data-reveal>(06) Tim penyusun</p>
-      <h2 class="big" data-reveal>Tim<br>penyusun</h2>
+      <p class="label" data-reveal>(06) Anggota</p>
+      <h2 class="big" data-reveal>Kelompok<i class="star"></i></h2>
       <p class="lead" data-reveal style="--d:.1s">Sistem pendukung keputusan ini disusun oleh lima mahasiswa dengan menerapkan metode AHP dan TOPSIS pada pemilihan laptop.</p>
     </div>
     <ol class="crew" id="crew">
@@ -300,8 +300,12 @@ addEventListener("error",function(e){var s=document.getElementById("spStatus"),l
     <p>AHP–TOPSIS<br>8 kriteria<br><span data-nl>718</span> alternatif</p>
     <p><a class="pill pill-white" href="#top"><span class="roll"><span data-t="Kembali ke atas">Kembali ke atas</span></span></a></p>
   </div>
-  <p class="foot-word" id="footWord" aria-label="spk.laptop">spk.laptop</p>
-  <div class="foot-bot"><span>Untuk mahasiswa Teknik Industri</span><span class="by">Situs oleh <b>Astrix16</b></span><span id="year"></span></div>
+  <p class="foot-word" id="footWord" data-chars>spk.laptop</p>
+  <div class="foot-bot"><span>Untuk mahasiswa Teknik Industri</span><span id="year"></span></div>
+  <div class="sig" id="sig">
+    <p class="sig-l">Situs oleh</p>
+    <p class="sig-n"><b data-chars>Astrix16</b><i class="star" aria-hidden="true"></i></p>
+  </div>
 </footer>
 
 <div class="tray" id="tray" aria-live="polite">
@@ -319,14 +323,14 @@ addEventListener("error",function(e){var s=document.getElementById("spStatus"),l
   </aside>
 </div>
 
-<script src="assets/js/data.js?v=20261229c" defer></script>
-<script src="assets/js/specs.js?v=20261229c" defer></script>
-<script src="assets/js/catalog.js?v=20261229c" defer></script>
-<script src="assets/js/photos.js?v=20261229c" defer></script>
-<script src="assets/js/radar.js?v=20261229c" defer></script>
-<script src="assets/js/fx.js?v=20261229c" defer></script>
-<script src="assets/js/splash.js?v=20261229c" defer></script>
-<script src="assets/js/proses.js?v=20261229c" defer></script>
-<script src="assets/js/app.js?v=20261229c" defer></script>
+<script src="assets/js/data.js?v=20261229d" defer></script>
+<script src="assets/js/specs.js?v=20261229d" defer></script>
+<script src="assets/js/catalog.js?v=20261229d" defer></script>
+<script src="assets/js/photos.js?v=20261229d" defer></script>
+<script src="assets/js/radar.js?v=20261229d" defer></script>
+<script src="assets/js/fx.js?v=20261229d" defer></script>
+<script src="assets/js/splash.js?v=20261229d" defer></script>
+<script src="assets/js/proses.js?v=20261229d" defer></script>
+<script src="assets/js/app.js?v=20261229d" defer></script>
 </body>
 </html>

@@ -5,7 +5,7 @@ Situs statis (tanpa build) untuk membantu memilih laptop dengan metode **AHP** (
 **Kelompok:** Agatha Pricelea Cahya Pradnya (1104230054), Lia Ananda (102052400040), Noor Jannah (102052400094), Nabiilah Selena Putri (102052430005), Nobel Pradnya Cahyanto (102052400077). Situs oleh Astrix16.
 
 ## Halaman
-- `index.html`: isian kebutuhan (tujuan penggunaan, nilai 1–5 untuk 8 kriteria, anggaran), rekomendasi, katalog 718 laptop dengan filter merek, seri, kategori, tahun rilis, RAM, dan harga, dimuat bertahap 24 kartu (bisa dibandingkan sampai 3), bobot AHP, langkah TOPSIS, hasil survei per bagian, dan tim penyusun.
+- `index.html`: isian kebutuhan (tujuan penggunaan, nilai 1–5 untuk 8 kriteria, anggaran), rekomendasi, katalog 718 laptop dengan filter merek, seri, kategori, tahun rilis, RAM, dan harga, dimuat bertahap 24 kartu (bisa dibandingkan sampai 3), bobot AHP, langkah TOPSIS, hasil survei per bagian, dan anggota kelompok.
 - `metode.html`: penjelasan singkat AHP dan TOPSIS dengan simulasi yang berjalan saat di-scroll.
 
 ## Cara bobot dihitung
@@ -31,10 +31,10 @@ Angkanya diatur di konstanta `SV` dalam `assets/js/app.js` dan di bagian `#surve
 - **Alasan pemilihan**: muncul hanya setelah tombol "Alasan pemilihan" ditekan.
 - **Bobot langsung**: bagian "Bobot kriteria" berubah setiap kali satu nilai diisi.
 - **Splash screen**: memuat font dan foto sambil menampilkan nama tim satu per satu. Situs dibuka setelah pengguna mengeklik, mengetuk, atau menekan Enter.
-- **Tim penyusun**: daftar anggota di halaman utama. Untuk mengubah nama, sunting `#spTeam` dan `#crew` di `index.html`.
+- **Kelompok**: daftar anggota di halaman utama. Untuk mengubah nama, sunting `#spTeam` dan `#crew` di `index.html`.
 - **Klik laptop mana pun** (kartu katalog, juara, atau daftar runner-up) untuk membuka panel spesifikasi lengkap: prosesor, GPU, layar, port, konektivitas, baterai, OS, dan lainnya. Di bagian paling bawah ada **link ke halaman resmi produk**.
 - **Backsound**: taruh file lagu (.mp3 dll.) di `assets/audio/`. Nama filenya muncul sebagai judul berjalan di tombol header, misalnya `Capital Cities - Safe And Sound.mp3`. Ganti file = judul ikut ganti. Beberapa file diputar bergantian. Lagu tetap berputar walau di-minimize, pindah tab, atau pindah halaman (beranda dan metode berganti tanpa reload). Tanpa file lagu, tombol suara tidak muncul. Detailnya ada di `assets/audio/README.txt`.
-- Animasi: judul muncul per huruf, bagian halaman naik seperti lembaran, grafik survei, kursor kustom, tombol magnet, marquee yang mengikuti kecepatan scroll, kartu bertumpuk, transisi antarhalaman, dan smooth scroll. Semua animasi mati otomatis kalau perangkat memakai *reduce motion*.
+- Animasi: judul muncul per huruf dan terangkat di dekat kursor, sapuan radar di splash, bagian halaman naik seperti lembaran, grafik survei, percikan bintang saat memberi nilai dan saat laptop terpilih, laptop yang menghadap kursor, kursor kustom, tombol magnet, marquee yang mengikuti kecepatan scroll, kartu bertumpuk, transisi antarhalaman, dan smooth scroll. Animasi berulang hanya berjalan saat terlihat di layar, dan semua animasi mati otomatis kalau perangkat memakai *reduce motion*.
 
 ## Struktur
 ```
