@@ -7,13 +7,19 @@ const PU={"Microsoft Office":[1,1,1,1,.6,1.3,1.2,1],"Microsoft Excel":[1,1.2,1.4
 const DEF_PURP=["Microsoft Office","Microsoft Excel"];
 const gb=x=>x>=1024?(x/1024)+" TB":x+" GB";
 
-let purp=new Set(DEF_PURP),last=null;const cmp=new Set();
+let purp=new Set(DEF_PURP),last=null,catW=null;const cmp=new Set();
 // jumlah laptop selalu mengikuti isi database
 document.querySelectorAll("[data-nl]").forEach(e=>{if(e.closest("#manifesto")){e.replaceWith(String(L.length));return}
   const t=e.querySelector(".wl>span")||e;t.textContent=L.length});
-function weights(){const p=[...purp],use=p.length?p:["Lainnya"],m=Array(8).fill(0);
-  use.forEach(k=>PU[k].forEach((x,j)=>m[j]+=x/use.length));
-  const w=W0.map((x,j)=>x*m[j]),s=w.reduce((a,b)=>a+b);return w.map(x=>x/s)}
+/* Bobot pengguna: nilai 1-5 -> matriks berpasangan -> AHP -> dikali penyesuaian tujuan pakai.
+   Dihitung dari kriteria yang sudah dinilai saja, jadi bisa tampil sejak jawaban pertama. */
+let lk=Array(8).fill(0);
+try{const v=JSON.parse(sessionStorage.getItem("spk-lk"));if(Array.isArray(v)&&v.length===8&&v.every(x=>Number.isInteger(x)&&x>=0&&x<=5))lk=v}catch(e){}
+function mult(){const p=[...purp],use=p.length?p:["Lainnya"],m=Array(8).fill(0);
+  use.forEach(k=>PU[k].forEach((x,j)=>m[j]+=x/use.length));return m}
+function mine(){const idx=K.map((_,j)=>j).filter(j=>lk[j]);if(!idx.length)return null;
+  const ah=ahp(likertM(idx.map(j=>lk[j]))),mm=mult(),m=idx.map(j=>mm[j]),a=ah.w.map((x,i)=>x*m[i]),t=a.reduce((p,c)=>p+c,0);
+  return{idx,ah,m,w:a.map(x=>x/t),full:idx.length===8}}
 
 /* ---------- Animasi kecil ---------- */
 function countUp(el,to,dec=0,dur=1100){
@@ -22,48 +28,160 @@ function countUp(el,to,dec=0,dur=1100){
   const step=t=>{const p=Math.min((t-t0)/dur,1),e=1-Math.pow(1-p,3);el.textContent=f(to*e,dec);if(p<1)requestAnimationFrame(step)};
   requestAnimationFrame(step)}
 
+// angka yang meluncur dari nilai terakhir ke nilai baru
+function slide(el,to,suf="%",dec=1,dur=650){
+  const from=el._c||0,id=el._id=(el._id||0)+1;
+  if(RM||from===to){el._c=to;el.textContent=f(to,dec)+suf;return}
+  const t0=performance.now();
+  const step=t=>{if(el._id!==id)return;const p=Math.min((t-t0)/dur,1);el._c=from+(to-from)*(1-Math.pow(1-p,3));el.textContent=f(el._c,dec)+suf;if(p<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step)}
+const blank=el=>{el._id=(el._id||0)+1;el._c=0;el.textContent="–"};
+const swap=(el,t)=>{el.textContent=t;el.dataset.t=t};      // tombol dengan teks bergulir
+
 /* ---------- Rekomendasi ---------- */
 $("bud").innerHTML=[8,10,12,15,20,25,30].map(v=>`<label class="chip"><input type="radio" name="bud" value="${v}"${v===20?" checked":""}><span>Rp${v} jt</span></label>`).join("");
 $("purp").innerHTML=Object.keys(PU).map(k=>`<label class="chip"><input type="checkbox" value="${k}"${purp.has(k)?" checked":""}><span>${k}</span></label>`).join("");
 const readPurp=()=>{purp=new Set([...document.querySelectorAll("#purp input:checked")].map(c=>c.value))};
-$("purp").addEventListener("change",readPurp);
 
-function why(r){const c=r.rel.map((x,j)=>[x,j]).sort((a,b)=>b[0]-a[0]).slice(0,2).map(a=>K[a[1]].toLowerCase());
-  return`Unggul di ${c[0]} dan ${c[1]}. ${r.l[9]}.`}
+/* Skala 1-5 per kriteria */
+const WORD=["","Tidak penting","Kurang penting","Cukup penting","Penting","Sangat penting"];
+const HINT=["Makin murah makin baik","Cepat untuk kerja berat","Buka banyak aplikasi","Ruang file dan aplikasi","Grafis, 3D, dan game","Tahan lama tanpa charger","Ringan dibawa","Lama garansi resmi"];
+$("lk").innerHTML=K.map((k,j)=>`<div class="lk-row" role="radiogroup" aria-labelledby="lk-${j}">
+    <div class="lk-name"><b id="lk-${j}">${k}</b><small>${HINT[j]}</small></div>
+    <div class="lk-opts"><i class="lk-fill" aria-hidden="true"></i>${[1,2,3,4,5].map(n=>`<label><input type="radio" name="lk${j}" value="${n}" autocomplete="off" aria-label="${n}, ${WORD[n].toLowerCase()}"${lk[j]===n?" checked":""}><span>${n}</span></label>`).join("")}</div>
+    <output class="lk-w" aria-hidden="true">–</output></div>`).join("");
+const lkRows=[...document.querySelectorAll(".lk-row")].map(d=>({d,t:d.querySelector("small"),w:d.querySelector(".lk-w")}));
 
-function search(){
-  const g=id=>+$(id).value,bud=+document.querySelector("input[name=bud]:checked").value;
-  const list=L.filter(l=>l[1]<=bud&&l[3]>=g("ram")&&l[4]>=g("ssd")&&l[7]<=g("brt")&&l[6]>=g("bat")&&l[8]>=g("gar")&&l[5]>=g("gpu")&&(l.year||0)>=g("thn"));
-  if(list.length<2){
-    last=null;
-    $("res").innerHTML=`<div class="empty rise"><p class="label">Hasil</p><h3>Hanya ${list.length} laptop yang cocok</h3><p>Longgarkan syarat minimum, misalnya RAM, berat, atau baterai, atau naikkan anggaranmu.</p></div>`;
-    tops();return}
-  const w=weights(),T=topsis(list,w);T.rows.sort((a,b)=>b.s-a.s);last={T,w};
-  const t=T.rows[0],l=t.l;
-  $("res").innerHTML=`<article class="winner rise" data-n="${esc(l[0])}" data-cursor="Detail" tabindex="0" role="button" aria-label="Lihat spesifikasi ${esc(l[0])}">
-      <div class="winner-top"><span class="tag">Peringkat 01</span><span>${list.length} laptop lolos syarat</span></div>
+/* Syarat minimum. off = pilihan "Bebas" */
+const FILT=[
+  {id:"bud",n:v=>`Harga sampai Rp${v}\u00a0jt`,ok:(l,v)=>l[1]<=v},
+  {id:"ram",n:v=>`RAM ${v} GB ke atas`,s:v=>`RAM ${v} GB`,ok:(l,v)=>l[3]>=v},
+  {id:"gpu",n:()=>"GPU dedicated",s:()=>"GPU dedicated",ok:(l,v)=>l[5]>=v},
+  {id:"ssd",n:v=>`SSD ${gb(v)} ke atas`,s:v=>`SSD ${gb(v)}`,ok:(l,v)=>l[4]>=v},
+  {id:"brt",off:9,n:v=>`Berat sampai ${f(v,v%1?1:0)} kg`,s:v=>`${f(v,v%1?1:0)} kg`,ok:(l,v)=>l[7]<=v},
+  {id:"bat",n:v=>`Baterai ${v} jam ke atas`,s:v=>`${v} jam`,ok:(l,v)=>l[6]>=v},
+  {id:"gar",n:v=>`Garansi ${v} tahun ke atas`,s:v=>`Garansi ${v} th`,ok:(l,v)=>l[8]>=v},
+  {id:"thn",off:2020,n:v=>`Rilis ${v} ke atas`,s:v=>`${v}+`,ok:(l,v)=>(l.year||0)>=v}];
+const val=id=>id==="bud"?+document.querySelector("input[name=bud]:checked").value:+$(id).value;
+const active=()=>FILT.map(F=>({F,v:val(F.id)})).filter(({F,v})=>v!==(F.off||0));
+const key=()=>JSON.stringify([lk,[...purp].sort(),FILT.map(F=>val(F.id))]);
+
+/* Profil kebutuhan: segi delapan yang ditarik keluar oleh setiap jawaban */
+let prad=null;
+function profile(){
+  $("res").classList.remove("stale");
+  $("res").innerHTML=`<div class="prof rise"><div class="prof-top"><p class="label">Profil kebutuhanmu</p><span id="profN"></span></div>
+    <svg class="radar" id="profR" role="img" aria-label="Grafik nilai kebutuhanmu untuk 8 kriteria"></svg><p class="prof-t" id="profT"></p></div>`;
+  prad=spkRadar($("profR"),["a"])}
+
+/* Semua yang ikut berubah begitu satu jawaban diisi */
+function live(){
+  const M=mine(),n=M?M.idx.length:0,full=n===8;
+  $("lkN").textContent=`${n}/8 terisi`;$("lkN").classList.toggle("ok",full);
+  lkRows.forEach((r,j)=>{const v=lk[j];r.d.style.setProperty("--n",v);r.d.classList.toggle("on",!!v);if(v)r.d.classList.remove("miss");
+    r.t.textContent=v?WORD[v]:HINT[j];v?slide(r.w,M.w[M.idx.indexOf(j)]*100):blank(r.w)});
+  const old=last&&last.key!==key();
+  swap($("goTxt"),!full?`Nilai ${8-n} kriteria lagi`:last?"Hitung ulang":"Hitung rekomendasi");
+  $("res").classList.toggle("stale",!!old);
+  $("reqSum").textContent=active().filter(x=>x.F.s).map(x=>x.F.s(x.v)).join(" · ")||"Bebas";
+  if(prad){prad.set(0,lk.map(v=>v/5));$("profN").textContent=`${n}/8`;
+    document.querySelectorAll("#profR .rd-t").forEach((t,j)=>t.classList.toggle("on",!!lk[j]));
+    const o=M?M.idx.map((j,i)=>[K[j],M.w[i]]).sort((a,b)=>b[1]-a[1]):[];
+    $("profT").innerHTML=!n?"Setiap nilai yang kamu isi menarik satu sudut keluar.":full?`Paling berat: <b>${o[0][0]} ${f(o[0][1]*100)}%</b>, lalu ${o[1][0]} ${f(o[1][1]*100)}%. Siap dihitung.`:`Paling berat sejauh ini: <b>${o[0][0]}</b>. Tinggal ${8-n} kriteria lagi.`}
+  renderAhp(M)}
+
+$("form").addEventListener("change",e=>{
+  const m=/^lk(\d)$/.exec(e.target.name||"");
+  if(m){lk[+m[1]]=+e.target.value;try{sessionStorage.setItem("spk-lk",JSON.stringify(lk))}catch(x){}
+    if(!RM)e.target.nextElementSibling.animate([{transform:"scale(.7)"},{transform:"scale(1.18)"},{transform:"none"}],{duration:420,easing:"cubic-bezier(.22,1,.36,1)"})}
+  readPurp();live()});
+
+/* Saring, hitung TOPSIS, lalu siapkan bahan untuk panel proses */
+function compute(){
+  const M=mine(),act=active();let left=L.slice();const out=new Map(),steps=[];
+  act.forEach(({F,v},i)=>{const keep=left.filter(l=>F.ok(l,v)||(out.set(l,i),false));steps.push({n:F.n(v),cut:left.length-keep.length,left:keep.length});left=keep});
+  catW=M.w;prad=null;
+  if(left.length<2){last=null;return{left,act}}
+  const T=topsis(left,M.w);T.rows.sort((a,b)=>b.s-a.s);last={T,M,w:M.w,lk:lk.slice(),purp:[...purp],key:key()};
+  last.run={list:T.rows,out,steps,v:last.lk,ah:M.ah,m:M.m,w:M.w,purp:last.purp,ip:T.ip,im:T.im,end:to=>{showResult();toResult();if(to==="why")toggleWhy(true)}};
+  return last}
+
+function showEmpty({left,act}){
+  // syarat mana yang kalau dilepas paling banyak menambah pilihan
+  const alt=act.map(x=>[x.F.n(x.v),L.filter(l=>act.every(y=>y===x||y.F.ok(l,y.v))).length]).sort((a,b)=>b[1]-a[1])[0];
+  $("res").innerHTML=`<div class="empty rise"><p class="label">Hasil</p><h3>${left.length?`Hanya ${left.length} laptop yang cocok`:"Belum ada yang cocok"}</h3>
+    <p>${left.length?`Yang lolos cuma ${esc(left[0][0])}, jadi tidak ada pembandingnya. `:""}${alt&&alt[1]>left.length?`Kalau syarat “${alt[0]}” dilonggarkan, sampai ${alt[1]} laptop bisa masuk hitungan.`:"Longgarkan beberapa syarat minimum atau naikkan anggaranmu."}</p></div>`}
+
+function showResult(){
+  const {T}=last,t=T.rows[0],l=t.l;
+  $("res").innerHTML=`<p class="stale-note" role="status">Isianmu berubah. Hasil ini masih dari perhitungan sebelumnya.</p>
+    <article class="winner rise" data-n="${esc(l[0])}" data-cursor="Detail" tabindex="0" role="button" aria-label="Lihat spesifikasi ${esc(l[0])}">
+      <div class="winner-top"><span class="tag">Peringkat 01</span><span>${T.rows.length} laptop lolos syarat</span></div>
       <div class="winner-txt">
         <h3>${esc(l[0])}</h3>
         <div><span class="vi" id="vi">${f(t.s,4)}</span><p class="vi-l">Nilai preferensi V<sub>i</sub></p></div>
-        <p class="specs">Rp${f(l[1])} jt · ${l[3]} GB RAM · ${gb(l[4])} SSD · ${f(l[7],2)} kg · ${l[6]} jam</p>
-        <p class="why">${why(t)}</p>
+        <p class="specs">Rp${f(l[1])} jt · ${l[3]} GB RAM · ${gb(l[4])} SSD · ${f(l[7],2)} kg · ${l[6]} jam · ${esc(l[9])}</p>
       </div>
       <div class="winner-img">${img(l)}</div>
     </article>
+    <button type="button" class="whybtn rise" id="whyBtn" data-why aria-expanded="false" aria-controls="whyBox"><span>Kenapa laptop ini?</span><i aria-hidden="true"></i></button>
+    <div class="whybox" id="whyBox" inert><div class="whybox-in"></div></div>
     <ol class="runners stagger">${T.rows.slice(1,6).map((r,i)=>`<li style="--k:${i}" data-n="${esc(r.l[0])}" data-cursor="Detail" tabindex="0" role="button">
       <span class="rn">${pad2(i+2)}</span><div class="th">${img(r.l,false)}</div>
       <div><b>${esc(r.l[0])}</b><small>Rp${f(r.l[1])} jt · ${r.l[3]} GB · ${f(r.l[7],2)} kg</small></div>
       <div class="score">${f(r.s,4)}<div class="meter"><i style="--w:${(r.s/t.s*100).toFixed(1)}%"></i></div></div></li>`).join("")}</ol>
-    <div class="meta-row"><span>AHP–TOPSIS · 8 kriteria</span><a href="#topsis">Lihat perhitungannya →</a></div>`;
-  countUp($("vi"),t.s,4);
-  tops()}
+    <div class="meta-row"><button type="button" data-replay>↻ Putar lagi prosesnya</button><a href="#topsis">Lihat tabel lengkapnya →</a></div>`;
+  countUp($("vi"),t.s,4);live()}
+function toResult(){
+  const r=$("res"),b=r.getBoundingClientRect();
+  if(b.top<60||b.top>innerHeight*.45)window.spkScrollTo(b.top+scrollY-76);
+  const w=r.querySelector(".winner");if(w)w.focus({preventScroll:true})}
+
+/* Alasan: baru disusun saat tombolnya ditekan, semua dari angka TOPSIS */
+const spk=(l,j)=>[`Rp${f(l[1])} jt`,`${l[2]}/100`,`${l[3]} GB`,gb(l[4]),`${l[5]}/100`,`${l[6]} jam`,`${f(l[7],2)} kg`,`${l[8]} tahun`][j];
+function buildWhy(host){
+  const {T,w,lk:v}=last,[a,b]=T.rows,n=T.rows.length;
+  // berapa persen laptop lain yang kalah (dir=1) atau lebih baik (dir=-1) di satu kriteria
+  const pct=(j,dir)=>Math.round(T.rows.filter(r=>(COST[j]?r.R[j]-a.R[j]:a.R[j]-r.R[j])*dir>0).length/(n-1)*100);
+  const pos=K.map((_,j)=>a.g[j]===null?"sama semua":a.g[j]===1?"terbaik":a.g[j]===0?"terendah":`ungguli ${pct(j,1)}%`);
+  const nama=j=>K[j]==="RAM"||K[j]==="GPU"?K[j]:K[j].toLowerCase();
+  const kuat=j=>`${nama(j)} ${spk(a.l,j)} (${a.g[j]===1?"terbaik":`lebih baik dari ${pct(j,1)}% yang lain`})`,
+    lemah=j=>`${nama(j)} ${spk(a.l,j)} (${pct(j,-1)}% yang lain ${j===0?"lebih murah":j===6?"lebih ringan":"lebih baik"})`;
+  const join=x=>x.length<2?x.join(""):x.slice(0,-1).join(", ")+" dan "+x[x.length-1];
+  const J=K.map((_,j)=>j),plus=J.filter(j=>a.g[j]!==null&&a.g[j]>=.6).sort((p,q)=>a.rel[q]-a.rel[p]).slice(0,3),
+    minus=J.filter(j=>a.g[j]!==null&&a.g[j]<.35).sort((p,q)=>w[q]-w[p]).slice(0,2),
+    d=J.filter(j=>a.g[j]!==null).sort((p,q)=>(a.rel[q]-b.rel[q])-(a.rel[p]-b.rel[p]))[0];
+  const P=[["Yang membuatnya menang",plus.length?`Kuat di ${join(plus.map(kuat))}.`:"Tidak ada satu kriteria yang menonjol, tapi gabungannya paling seimbang."],
+    ["Yang dikorbankan",minus.length?`Lemah di ${join(minus.map(lemah))}.`:"Tidak ada kriteria yang tertinggal jauh."],
+    ["Dibanding peringkat 2",`Skornya ${f(a.s-b.s,4)} di atas ${esc(b.l[0])}.${d!=null&&a.rel[d]>b.rel[d]?` Pembeda terbesarnya ${nama(d)}: ${spk(a.l,d)} lawan ${spk(b.l,d)}.`:""}`]];
+  host.innerHTML=`<div class="yw"><div class="yw-r"><svg class="radar" role="img" aria-label="Kebutuhanmu dibanding kekuatan laptop ini"></svg>
+      <p class="yw-l"><span class="a">Nilaimu</span><span class="b">Laptop ini</span></p></div>
+    <div class="yw-p">${P.map((x,i)=>`<div style="--k:${i}"><h4>${x[0]}</h4><p>${x[1]}</p></div>`).join("")}</div></div>
+    <ol class="yl">${J.sort((p,q)=>w[q]-w[p]).map((j,i)=>`<li style="--k:${i}"><span>${K[j]}<small>nilaimu ${v[j]} · bobot ${f(w[j]*100)}%</small></span><div class="yb"><i style="--w:${((a.g[j]===null?1:a.g[j])*100).toFixed(1)}%"></i></div><b>${spk(a.l,j)}<small>${pos[j]}</small></b></li>`).join("")}</ol>
+    <p class="yn">Batang menunjukkan posisi laptop ini di antara ${n} laptop yang lolos: kosong berarti terendah, penuh berarti terbaik.</p>`;
+  return spkRadar(host.querySelector("svg"),["b","a"])}
+let yrad=null;
+function toggleWhy(v){
+  const b=$("whyBtn"),x=$("whyBox");if(!b)return;const o=v===undefined?b.getAttribute("aria-expanded")!=="true":v;
+  if(o){yrad=buildWhy(x.firstElementChild);const g=last.T.rows[0].g.map(q=>q===null?1:q);
+    setTimeout(()=>{yrad.set(1,last.lk.map(q=>q/5),900);setTimeout(()=>yrad.set(0,g,1100),RM?0:380)},RM?0:260)}
+  b.setAttribute("aria-expanded",o);b.firstElementChild.textContent=o?"Tutup alasannya":"Kenapa laptop ini?";x.classList.toggle("open",o);x.inert=!o}
+$("res").addEventListener("click",e=>{if(e.target.closest("[data-why]"))toggleWhy();else if(e.target.closest("[data-replay]")&&last)window.spkProses.open(last.run)});
 
 $("form").addEventListener("submit",e=>{
   e.preventDefault();readPurp();
-  const b=$("go"),r=$("res");b.classList.add("busy");r.classList.add("busy");
-  setTimeout(()=>{search();renderCatalog();r.classList.remove("busy");b.classList.remove("busy");
-    if(innerWidth<900)r.scrollIntoView({behavior:RM?"auto":"smooth",block:"start"})},RM?0:480)});
-$("form").addEventListener("reset",()=>setTimeout(()=>{readPurp();search();renderCatalog()},0));
+  const miss=lkRows.filter((_,j)=>!lk[j]);
+  if(miss.length){
+    miss.forEach(r=>{r.d.classList.remove("miss");void r.d.offsetWidth;r.d.classList.add("miss")});
+    const r=miss[0].d.getBoundingClientRect();if(r.top<90||r.bottom>innerHeight-40)window.spkScrollTo(r.top+scrollY-innerHeight*.3);
+    miss[0].d.querySelector("input").focus({preventScroll:true});return}
+  const b=$("go");b.classList.add("busy");
+  setTimeout(()=>{b.classList.remove("busy");const r=compute();refilter();tops();
+    if(last)window.spkProses.open(last.run);else{showEmpty(r);live();toResult()}},RM?0:260)});
+$("form").addEventListener("reset",()=>setTimeout(()=>{
+  lk=Array(8).fill(0);try{sessionStorage.removeItem("spk-lk")}catch(e){}
+  lkRows.forEach(r=>{r.d.classList.remove("miss");r.d.querySelectorAll("input").forEach(i=>i.checked=false)});
+  last=null;catW=null;readPurp();profile();live();refilter();tops()},0));
 
 /* ---------- Katalog ---------- */
 $("fb").innerHTML='<option value="">Semua merek</option>'+BR.map(b=>`<option>${b}</option>`).join("");
@@ -87,7 +205,7 @@ function moreBtn(){const left=catRows.length-Math.min(lim,catRows.length);
   $("more").hidden=left<=0;
   $("moreTxt").textContent=$("moreTxt").dataset.t=left>STEP?`Tampilkan ${STEP} lagi · sisa ${left}`:`Tampilkan ${left} lagi`}
 function renderCatalog(){
-  const S=topsis(L,weights()).rows.sort((a,b)=>b.s-a.s);S.forEach((r,i)=>r.rank=i+1);
+  const S=topsis(L,catW||W0).rows.sort((a,b)=>b.s-a.s);S.forEach((r,i)=>r.rank=i+1);
   scores=Object.fromEntries(S.map(r=>[r.l[0],r.s]));
   rankOf=Object.fromEntries(S.map(r=>[r.l[0],r.rank]));
   const q=$("q").value.trim().toLowerCase(),fb=$("fb").value,fs=$("fs").value,fk=$("fk").value,fr=+$("fr").value,fp=+$("fp").value,fy=+$("fy").value;
@@ -95,15 +213,20 @@ function renderCatalog(){
   $("tb").innerHTML=catRows.length?catRows.slice(0,lim).map(cardHtml).join(""):`<div class="empty"><p class="label">Kosong</p><h3>Tidak ada yang cocok</h3><p>Coba longgarkan filter di atas.</p></div>`;
   moreBtn();
   $("cnt").textContent=`${catRows.length} dari ${L.length} model`;
+  $("catW").textContent=catW?"Urut pakai bobotmu":"Urut pakai bobot 15 responden";
   renderCompare()}
 // tambah kartu berikutnya tanpa menggambar ulang yang sudah tampil
 function moreCatalog(){const from=lim;lim+=STEP;
   $("tb").insertAdjacentHTML("beforeend",catRows.slice(from,lim).map((r,i)=>cardHtml(r,i)).join(""));moreBtn()}
 
+// baki pilihan bersembunyi saat tabel perbandingannya sendiri sedang terlihat
+let cmpSeen=false;
+const tray=()=>$("tray").classList.toggle("show",cmp.size>0&&!cmpSeen);
+new IntersectionObserver(es=>{cmpSeen=es[es.length-1].intersectionRatio>0&&cmp.size>1;tray()},{rootMargin:"0px 0px -120px 0px",threshold:[0,.01,.2]}).observe($("cmp"));
 function renderCompare(){
   const C=L.filter(l=>cmp.has(l[0]));
   $("trayTxt").textContent=`${cmp.size}/3 dipilih`;
-  $("tray").classList.toggle("show",cmp.size>0);
+  tray();
   if(C.length<2){$("cmp").innerHTML="";return}
   const rows=K.map((k,j)=>{const v=C.map(c=>c[j+1]),b=COST[j]?Math.min(...v):Math.max(...v);
     return`<tr><td>${k}</td>${v.map(x=>`<td class="r${x===b?" best":""}">${f(x,x%1?2:0)}</td>`).join("")}</tr>`}).join("");
@@ -163,24 +286,52 @@ function bindOpen(root){
 bindOpen($("tb"));bindOpen($("res"));
 
 /* ---------- AHP & survei ---------- */
-const order=K.map((k,i)=>[k,W0[i]]).sort((a,b)=>b[1]-a[1]),mxw=order[0][1];
-$("wb").innerHTML=order.map(([k,w],i)=>`<div class="wrow" style="--k:${i}"><span>${k}</span><div class="wbar"><i style="--w:${(w/mxw*100).toFixed(1)}%"></i></div><b>${f(w*100)}%</b></div>`).join("");
-$("cr").textContent=f(A.cr,3);
-$("crl").textContent="Rasio konsistensi · "+(A.cr<.1?"konsisten, di bawah 0,1":"perlu ditinjau");
-$("mx").innerHTML=`<table><thead><tr><th></th>${K.map(k=>`<th class="r">${k}</th>`).join("")}</tr></thead><tbody>${G.map((r,i)=>`<tr><td><b>${K[i]}</b></td>${r.map(v=>`<td class="r">${f(v,2)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+/* Bagian "Apa yang paling penting?": dihitung ulang setiap kali isian berubah */
+let view=null;                       // null = otomatis: 15 responden dulu, lalu pindah ke bobot pengguna
+const fr=v=>v>=.999?f(v,0):"1/"+Math.round(1/v);
+const wrows=K.map(k=>{const d=document.createElement("div");d.className="wrow";d.innerHTML=`<span>${k}</span><div class="wbar"><i></i></div><b></b>`;$("wb").append(d);
+  return{d,i:d.querySelector("i"),b:d.querySelector("b")}});
+$("ahpSeg").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b){view=b.dataset.v;renderAhp(mine())}});
+function renderAhp(M){
+  const me=(view||(M?"me":"svy"))==="me",n=M?M.idx.length:0,full=n===8,w=Array(8).fill(null);
+  if(!me)W0.forEach((x,j)=>w[j]=x);else if(M)M.idx.forEach((j,i)=>w[j]=M.w[i]);
+  $("ahpSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.v==="me")===me));$("ahpSeg").dataset.on=me?"me":"svy";
+  const top=Math.max(...w.map(x=>x||0))||1,ord=K.map((_,j)=>j).sort((a,b)=>(w[b]===null?-1:w[b])-(w[a]===null?-1:w[a])||a-b);
+  const box=$("wb"),was=wrows.map(r=>r.d.offsetTop);
+  ord.forEach((j,k)=>{const r=wrows[j];if(box.children[k]!==r.d)box.insertBefore(r.d,box.children[k]);
+    r.d.style.setProperty("--k",k);r.i.style.setProperty("--w",((w[j]||0)/top*100).toFixed(1)+"%");r.d.classList.toggle("off",w[j]===null);w[j]===null?blank(r.b):slide(r.b,w[j]*100)});
+  if(!RM)wrows.forEach((r,j)=>{const dy=was[j]-r.d.offsetTop;if(dy)r.d.animate([{transform:`translateY(${dy}px)`},{transform:"none"}],{duration:800,easing:"cubic-bezier(.22,1,.36,1)"})});
+  const nm=j=>K[j]==="RAM"||K[j]==="GPU"?K[j]:K[j].toLowerCase();
+  $("ahpSt").textContent=!me?"Dari kuesioner":full?"Live dari isianmu":`${n}/8 terisi`;$("ahpSt").classList.toggle("on",me&&n>0);
+  $("ahpLead").textContent=!me?"Ini bobot gabungan 15 responden. Isi nilaimu di bagian Rekomendasi, dan angkanya langsung dihitung ulang untukmu."
+    :!n?"Kamu belum menilai kriteria apa pun. Mulai dari bagian Rekomendasi, dan bobotnya muncul di sini."
+    :!full?`Baru ${n} dari 8 kriteria yang kamu nilai. Bobotnya bergeser setiap kamu mengisi satu lagi.`
+    :Math.abs(w[ord[0]]-w[ord[7]])<1e-9?"Semua kriteria kamu nilai sama, jadi bobotnya sama rata."
+    :`Dihitung langsung dari nilaimu. Yang paling berpengaruh ${nm(ord[0])}, disusul ${nm(ord[1])}.`;
+  const adj=me&&M&&M.m.some(x=>Math.abs(x-1)>.001);
+  $("ahpNote").textContent=!me?"Rata-rata geometrik dari jawaban 15 mahasiswa Teknik Industri, sama dengan hitungan di Excel."
+    :adj?`Sudah dikali penyesuaian tujuan pakai: ${[...purp].join(", ")}.`:n?"Tanpa penyesuaian tujuan pakai.":"";
+  const cr=me?(full?M.ah.cr:null):A.cr;cr===null?blank($("cr")):slide($("cr"),cr,"",3);
+  $("crl").textContent=cr===null?"Rasio konsistensi · dihitung setelah 8 nilai terisi":"Rasio konsistensi · "+(cr<.1?"konsisten, di bawah 0,1":"perlu ditinjau");
+  $("ahpSteps").innerHTML=(me?["Nilaimu dibandingkan dua-dua. Selisih 0, 1, 2, 3, 4 dibaca sebagai 1, 3, 5, 7, 9 di skala Saaty.","Tiap kolom matriks dibagi jumlahnya, lalu dirata-ratakan per baris. Hasilnya bobot AHP.","Bobot AHP dikali penyesuaian tujuan pakai, lalu dijadikan 100% lagi."]
+    :["Tiap responden membandingkan 8 kriteria berpasangan dengan skala Saaty 1 sampai 9.","Jawaban 15 orang digabung dengan rata-rata geometrik.","Tiap kolom matriks dibagi jumlahnya, lalu dirata-ratakan per baris. Hasilnya bobot AHP."]).map(x=>`<li>${x}</li>`).join("");
+  swap($("ahpGo"),!n?"Isi nilaimu":full?"Ubah nilaimu":"Lanjut isi");
+  $("mxT").textContent=me?"Matriks perbandinganmu":"Matriks gabungan 15 responden";
+  const idx=me?(M?M.idx:[]):K.map((_,j)=>j),MM=me?(M?M.ah.M:[]):G,aw=me?(M?M.ah.w:[]):W0;
+  $("mx").innerHTML=!idx.length?'<p class="note">Matriksnya terisi begitu kamu memberi nilai.</p>':`<table><thead><tr><th></th>${idx.map(j=>`<th class="r">${K[j]}</th>`).join("")}<th class="r">Bobot AHP</th>${me?'<th class="r">× tujuan</th><th class="r">Bobot akhir</th>':""}</tr></thead><tbody>${MM.map((r,i)=>`<tr><td><b>${K[idx[i]]}</b></td>${r.map(v=>`<td class="r">${me?fr(v):f(v,2)}</td>`).join("")}<td class="r">${f(aw[i],4)}</td>${me?`<td class="r">${f(M.m[i],2)}</td><td class="r"><b>${f(M.w[i],4)}</b></td>`:""}</tr>`).join("")}</tbody></table>`}
 const N=[["Ranking laptop",15],["Perbandingan spek",15],["Tampilan sederhana",15],["Akses lewat ponsel",15],["Rekomendasi otomatis",14],["Input anggaran",14],["Pilih prioritas",14],["Detail spesifikasi",14],["Alasan rekomendasi",14]];
 $("need").innerHTML=N.map((r,i)=>`<div class="nrow" style="--k:${i}"><span>${r[0]}</span><div class="wbar"><i style="--w:${(r[1]/15*100).toFixed(1)}%"></i></div><b>${f(r[1]/15*100,0)}%</b></div>`).join("");
 
 /* ---------- Langkah TOPSIS ---------- */
 function tops(){
   const box=$("tp");
-  if(!last){box.innerHTML=`<div class="empty"><p class="label">Belum ada data</p><h3>Jalankan pencarian dulu</h3><p>Isi kebutuhan di bagian Rekomendasi, lalu tekan Cari rekomendasi.</p></div>`;return}
+  if(!last){box.innerHTML=`<div class="empty"><p class="label">Belum ada data</p><h3>Jalankan pencarian dulu</h3><p>Isi 8 nilai di bagian Rekomendasi, lalu tekan Hitung rekomendasi.</p></div>`;return}
   const openIdx=[...box.querySelectorAll("details")].map((d,i)=>d.open?i:-1).filter(i=>i>=0);
-  const {T,w}=last,MAXR=15,R=T.rows.slice(0,MAXR),cut=T.rows.length>MAXR?` Tabel menampilkan ${MAXR} teratas dari ${T.rows.length} laptop yang lolos syarat.`:"";
+  const {T,w,M,lk:v}=last,MAXR=15,R=T.rows.slice(0,MAXR),cut=T.rows.length>MAXR?` Tabel menampilkan ${MAXR} teratas dari ${T.rows.length} laptop yang lolos syarat.`:"";
   const tb=(h,rows)=>`<div class="tw"><table><thead><tr><th>Alternatif</th>${h.map(x=>`<th class="r">${x}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div>`;
   const rw=fn=>R.map(r=>`<tr><td>${esc(r.l[0])}</td>${fn(r)}</tr>`).join("");
   const B=[
-    ["Bobot kriteria","Bobot AHP yang sudah disesuaikan dengan tujuan penggunaan pilihanmu.",tb(K,`<tr><td>Bobot</td>${w.map(x=>`<td class="r">${f(x,4)}</td>`).join("")}</tr>`)],
+    ["Bobot kriteria","Nilaimu diubah jadi bobot AHP, lalu disesuaikan dengan tujuan pakai pilihanmu.",tb(K,[["Nilaimu (1–5)",v,0],["Bobot AHP",M.ah.w,4],["× tujuan pakai",M.m,2],["Bobot akhir",w,4]].map(([n,a,d])=>`<tr><td>${n}</td>${a.map(x=>`<td class="r">${f(x,d)}</td>`).join("")}</tr>`).join(""))],
     ["Matriks terbobot","Nilai ternormalisasi dikali bobot (y = w · r). Harga dan berat adalah kriteria biaya, sisanya kriteria manfaat."+cut,tb(K,rw(r=>r.V.map(v=>`<td class="r">${f(v,4)}</td>`).join("")))],
     ["Solusi ideal","A⁺ berisi nilai terbaik tiap kriteria, A⁻ berisi nilai terburuk.",tb(K,`<tr><td>A⁺ ideal positif</td>${T.ip.map(v=>`<td class="r">${f(v,4)}</td>`).join("")}</tr><tr><td>A⁻ ideal negatif</td>${T.im.map(v=>`<td class="r">${f(v,4)}</td>`).join("")}</tr>`)],
     ["Jarak dan preferensi","V = D⁻ / (D⁺ + D⁻). Semakin mendekati 1, semakin dekat ke solusi ideal."+cut,tb(["D⁺","D⁻","V","Peringkat"],R.map((r,i)=>`<tr><td>${esc(r.l[0])}</td><td class="r">${f(r.dp,4)}</td><td class="r">${f(r.dn,4)}</td><td class="r"><b>${f(r.s,4)}</b></td><td class="r">${i+1}</td></tr>`).join(""))]];
@@ -188,9 +339,35 @@ function tops(){
   box.innerHTML=B.map((b,i)=>`<details class="acc"${open.includes(i)?" open":""}><summary><span class="acc-n">${pad2(i+1)}</span><span class="acc-t">${b[0]}</span></summary><p class="acc-d">${b[1]}</p>${b[2]}</details>`).join("")}
 
 /* ---------- Hero, marquee, teks ---------- */
-const FL=[["Apple MacBook Air M3",3,13,17,-8,.6],["Lenovo Legion 5",71,8,21,6,1.2],["ASUS ROG Zephyrus G14",77,57,18,-5,.9],["Lenovo ThinkPad X1 Carbon Gen 11",15,60,16,7,1.1],["Dell XPS 13",43,3,12,3,.5],["HP OMEN 16",51,67,15,-4,1.4],["MSI Prestige 14",-3,42,12,10,.8],["Samsung Galaxy Book3 Pro",88,34,11,-9,.7]];
-$("floatField").innerHTML=FL.map(([n,x,y,w,r],i)=>`<div class="float" style="--x:${x}%;--y:${y}%;--w:${w}vw;--r:${r}deg;--in:${(.15+i*.07).toFixed(2)}s"><div class="float-in" style="--dur:${6+i%3*1.5}s;--dl:-${i*1.3}s"><img src="${IMG[n]}" alt=""></div></div>`).join("");
-const floats=[...document.querySelectorAll(".float")].map((el,i)=>({el,d:FL[i][5]}));
+/* Foto melayang di pembuka. Tempatnya dihitung dari ruang kosong di atas dan di bawah judul,
+   jadi tidak pernah menyentuh judul, header, atau teks bawah di ukuran layar mana pun. */
+const FL=[["Dell XPS 13",-7,.7],["Apple MacBook Air M3",5,1],["Lenovo ThinkPad X1 Carbon Gen 11",-5,.8],["Lenovo Legion 5",6,1.1],["ASUS ROG Zephyrus G14",-6,1.1],["HP OMEN 16",4,.8],["Samsung Galaxy Book3 Pro",-5,1],["MSI Prestige 14",7,.7]];
+$("floatField").innerHTML=FL.map(([n,r],i)=>`<div class="float" style="--in:${(.15+i*.07).toFixed(2)}s"><div class="float-in" style="--dur:${6+i%3*1.5}s;--dl:-${i*1.3}s"><img src="${IMG[n]}" alt="" style="--r:${r}deg"></div></div>`).join("");
+const floats=[...document.querySelectorAll(".float")].map((el,i)=>({el,im:el.querySelector("img"),r:FL[i][1],d:FL[i][2],up:i<4,k:0}));
+function placeFloats(){
+  const hero=document.querySelector(".hero");if(!hero)return;
+  const ti=hero.querySelector(".hero-title"),ft=hero.querySelector(".hero-foot"),W=hero.clientWidth,GAP=14;
+  const line=[...ti.querySelectorAll(".line")].map(l=>{const s=l.firstElementChild;return{t:ti.offsetTop+l.offsetTop,b:ti.offsetTop+l.offsetTop+l.offsetHeight,x:ti.offsetLeft+s.offsetLeft,w:s.offsetWidth}});
+  const head=document.querySelector(".top").offsetHeight,foot=ft.offsetTop+Math.min(...[...ft.children].filter(p=>p.offsetHeight).map(p=>p.offsetTop));
+  const hit=(l,x0,x1)=>x0<l.x+l.w+GAP&&x1>l.x-GAP;
+  // batas atas dan bawah yang bebas teks untuk satu kolom
+  const room=(up,x0,x1)=>{if(up){const l=line.find(l=>hit(l,x0,x1));return[head,l?l.t:foot-GAP]}
+    const l=[...line].reverse().find(l=>hit(l,x0,x1));return[l?l.b:head,foot-GAP]};
+  [true,false].forEach(up=>{
+    const F=floats.filter(f=>f.up===up),near=up?line[0]:line[line.length-1],side=Math.max(near.x-GAP,0),opts=[];
+    const cell=(x0,x1,y0,y1,f)=>{const a=(f.im.naturalWidth/f.im.naturalHeight)||1.45,q=(Math.abs(f.r)+1.2)*Math.PI/180;
+      return{x0,x1,y0,y1,q,a,w:Math.max(0,Math.min((x1-x0)*.9/(Math.cos(q)+Math.sin(q)/a),(y1-y0-24)/(Math.sin(q)+Math.cos(q)/a),W*.21))}};
+    // pilihan susunan: 4 sejajar, 4 dengan sisi luar di samping judul, atau 2 x 2
+    [W/4,side].forEach(o=>{if(o<60)return;const m=(W-2*o)/2,X=[0,o,o+m,o+2*m,W];opts.push(F.map((f,i)=>cell(X[i],X[i+1],...room(up,X[i],X[i+1]),f)))});
+    {const [y0,y1]=room(up,0,W),h=(y1-y0)/2;opts.push(F.map((f,i)=>cell(W/2*(i%2),W/2*(i%2+1),y0+h*(i>>1),y0+h*((i>>1)+1),f)))}
+    const best=opts.sort((a,b)=>b.reduce((s,c)=>s+c.w,0)-a.reduce((s,c)=>s+c.w,0))[0];
+    const big=Math.max(...best.map(c=>c.w));      // foto yang jatuhnya jauh lebih kecil dari tetangganya disembunyikan
+    F.forEach((f,i)=>{const c=best[i],bw=c.w*(Math.cos(c.q)+Math.sin(c.q)/c.a),bh=c.w*(Math.sin(c.q)+Math.cos(c.q)/c.a),fx=c.x1-c.x0-bw,fy=c.y1-c.y0-bh-24;
+      const cx_=c.x0+bw/2+fx*[.62,.3,.7,.38][i],cy_=c.y0+12+bh/2+Math.max(fy,0)*(i%2?.25:.75);
+      f.k=(cx_-W/2)/W;f.el.style.display=c.w<Math.max(56,big*.6)?"none":"";
+      f.el.style.setProperty("--w",c.w.toFixed(1)+"px");f.el.style.setProperty("--x",(cx_-c.w/2).toFixed(1)+"px");f.el.style.setProperty("--y",(cy_-c.w/c.a/2).toFixed(1)+"px")})})}
+placeFloats();floats.forEach(f=>f.im.addEventListener("load",placeFloats));
+document.fonts&&document.fonts.ready.then(placeFloats);addEventListener("resize",placeFloats,{signal:SIG});
 
 const words=BR.map(b=>`<span>${b}</span>`).join("");
 $("marquee").innerHTML=words+words;
@@ -218,7 +395,8 @@ function frame(){
   if(SIG&&SIG.aborted)return;
   const sy=scrollY;
   if(sy<vh*1.2){cx+=(mx-cx)*.06;cy+=(my-cy)*.06;
-    floats.forEach(({el,d})=>{el.style.translate=`${(-cx*40*d).toFixed(1)}px ${(-cy*30*d-sy*.22*d).toFixed(1)}px`})}
+    // saat digulir foto menyebar ke luar, menjauhi judul
+    floats.forEach(({el,d,k,up})=>{el.style.translate=`${(-cx*16*d+k*sy*.5).toFixed(1)}px ${(-cy*8*d-(up?sy*.1:0)).toFixed(1)}px`})}
   // kata manifesto menyala satu per satu
   const mr=$("manifesto").getBoundingClientRect();
   if(mr.top<vh&&mr.bottom>0){const p=Math.min(Math.max((vh*.82-mr.top)/(mr.height+vh*.25),0),1),n=Math.round(p*mWords.length);
@@ -237,17 +415,11 @@ function frame(){
   requestAnimationFrame(frame)}
 
 /* ---------- Mulai ---------- */
-search();renderCatalog();
+profile();live();renderCatalog();tops();
 function start(){document.body.classList.remove("is-loading");document.body.classList.add("ready")}
 if(RM){$("loader").remove();start();
   mWords.forEach(w=>w.classList.add("on"));document.querySelectorAll("[data-reveal],#footWord").forEach(el=>el.classList.add("in"))}
 else if(window.spkSoft){$("loader").remove();start();requestAnimationFrame(frame)}   // datang dari halaman lain tanpa reload: loader dilewati
-else{
-  requestAnimationFrame(frame);
-  const ln=$("loaderNum"),t0=performance.now(),dur=1300;
-  const tick=t=>{const p=Math.min((t-t0)/dur,1);ln.textContent=Math.round((1-Math.pow(1-p,2.2))*100);
-    if(p<1)requestAnimationFrame(tick);
-    else{$("loader").classList.add("done");setTimeout(start,250);setTimeout(()=>$("loader").remove(),1200)}};
-  requestAnimationFrame(tick)}
+else{requestAnimationFrame(frame);window.spkSplash(start)}
 
 })();

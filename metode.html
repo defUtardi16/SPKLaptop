@@ -6,11 +6,12 @@
 <title>Cara Kerja AHP–TOPSIS — SPK Laptop</title>
 <meta name="description" content="Penjelasan singkat dan simulasi langkah demi langkah metode AHP dan TOPSIS untuk memilih laptop.">
 <meta name="theme-color" content="#dadada">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='8' fill='%230b0b0c'/%3E%3Crect x='7' y='8' width='14' height='9' rx='1.6' fill='none' stroke='%23d7f45a' stroke-width='2.2'/%3E%3Cpath d='M5.5 20.5h17' stroke='%23d7f45a' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=20261213g">
-<link rel="stylesheet" href="assets/css/metode.css?v=20261213g">
+<link rel="stylesheet" href="assets/css/style.css?v=20261229b">
+<link rel="stylesheet" href="assets/css/metode.css?v=20261229b">
 </head>
 <body class="metode">
 
@@ -44,7 +45,7 @@
   <section class="m-hero">
     <p class="label m-in">(Metode)</p>
     <h1 class="m-title">
-      <span class="line"><span>AHP + TOPSIS,</span></span>
+      <span class="line"><span>AHP + TOPSIS</span></span>
       <span class="line"><span>pelan-pelan.</span></span>
     </h1>
     <div class="m-intro">
@@ -98,7 +99,7 @@
         <article class="step"><p class="step-k">01 / Kriteria</p><h3>Delapan hal untuk ditimbang</h3><p>Memilih laptop berarti menimbang harga, prosesor, RAM, penyimpanan, GPU, baterai, berat, dan garansi sekaligus. Masalahnya, tidak semuanya sama penting.</p></article>
         <article class="step"><p class="step-k">02 / Berpasangan</p><h3>Satu pertanyaan kecil, berkali-kali</h3><p>Daripada menebak bobot langsung, responden cukup menjawab: dari dua kriteria ini, mana yang lebih penting, dan seberapa? Skalanya 1 (sama penting) sampai 9 (mutlak lebih penting). Jawaban 15 orang digabung dengan rata-rata geometrik.</p></article>
         <article class="step"><p class="step-k">03 / Matriks</p><h3>28 pasangan, satu matriks</h3><p>Semua jawaban disusun jadi matriks 8×8. Diagonalnya selalu 1, dan sisi bawah adalah kebalikan sisi atas: kalau RAM 1,76 kali lebih penting dari harga, maka harga 0,57 kali RAM.</p></article>
-        <article class="step"><p class="step-k">04 / Bobot</p><h3>Matriks menjadi bobot</h3><p>Bobot diambil dari vektor eigen utama matriks. Hasilnya, RAM paling diutamakan, disusul prosesor dan GPU. Jumlah semua bobot selalu 100%.</p></article>
+        <article class="step"><p class="step-k">04 / Bobot</p><h3>Matriks menjadi bobot</h3><p>Tiap kolom matriks dibagi jumlahnya, lalu dirata-ratakan per baris. Hasilnya, RAM paling diutamakan, disusul prosesor dan GPU. Jumlah semua bobot selalu 100%.</p></article>
         <article class="step"><p class="step-k">05 / Konsistensi</p><h3>Apakah jawabannya masuk akal?</h3><p>Terakhir, dicek apakah jawaban saling konsisten. Kalau A lebih penting dari B dan B dari C, seharusnya A juga lebih penting dari C. Rasio konsistensi di bawah 0,1 berarti aman dipakai.</p></article>
       </div>
     </div>
@@ -143,7 +144,7 @@
     <p class="label">Giliranmu</p>
     <h2 class="big">Coba dengan<br>kebutuhanmu</h2>
     <div class="m-end-row">
-      <p class="lead">Atur anggaran dan tujuan pakai, lalu lihat langkah yang sama berjalan untuk semua laptop yang cocok.</p>
+      <p class="lead">Beri nilai 1 sampai 5 untuk tiap kriteria, lalu tonton langkah yang sama berjalan dengan angkamu sendiri.</p>
       <a class="pill pill-ink pill-lg" href="index.html#rekomendasi"><span class="roll"><span data-t="Cari rekomendasi">Cari rekomendasi</span></span><span class="arr" aria-hidden="true">→</span></a>
     </div>
   </section>
@@ -156,11 +157,11 @@
     <p><a class="pill pill-white" href="#top"><span class="roll"><span data-t="Kembali ke atas">Kembali ke atas</span></span></a></p>
   </div>
   <p class="foot-word in" aria-label="spk.laptop">spk.laptop</p>
-  <div class="foot-bot"><span>Untuk mahasiswa Teknik Industri</span><a href="index.html">Beranda</a></div>
+  <div class="foot-bot"><span>Untuk mahasiswa Teknik Industri</span><span class="by">Situs oleh <b>Astrix16</b></span><a href="index.html">Beranda</a></div>
 </footer>
 
-<script src="assets/js/data.js?v=20261213g" defer></script>
-<script src="assets/js/fx.js?v=20261213g" defer></script>
-<script src="assets/js/metode.js?v=20261213g" defer></script>
+<script src="assets/js/data.js?v=20261229b" defer></script>
+<script src="assets/js/fx.js?v=20261229b" defer></script>
+<script src="assets/js/metode.js?v=20261229b" defer></script>
 </body>
 </html>

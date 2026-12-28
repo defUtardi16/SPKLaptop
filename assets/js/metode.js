@@ -12,13 +12,33 @@ function countTo(el,to,dec,dur=1200){
   const s=t=>{const p=Math.min((t-t0)/dur,1);el.textContent=f(to*ease(p),dec);if(p<1)requestAnimationFrame(s)};
   requestAnimationFrame(s)}
 
+// isi tiap langkah dibungkus supaya di HP bisa menempel di bawah kartu simulasi
+document.querySelectorAll(".step").forEach(st=>{const d=document.createElement("div");d.className="step-in";d.append(...st.childNodes);st.append(d)});
+
 /* ===== AHP ===== */
 // 1. awan kriteria, ukuran sesuai bobot
-const SPOTS=[[30,22,-6],[72,16,5],[52,44,-2],[20,62,7],[80,52,-8],[44,80,4],[78,84,-4],[16,40,9]];
+const SPOTS=[[24,15,-6],[71,13,5],[25,40,4],[36,65,-4],[70,38,-6],[30,89,4],[74,88,-5],[82,63,6]];
 const byW=K.map((k,i)=>({k,i,w:W0[i]})).sort((a,b)=>b.w-a.w);
 $("critCloud").innerHTML=byW.map((c,n)=>{const a=Math.round(16+c.w*150),[x,y,r]=SPOTS[n];
   const bg=COST[c.i]?"var(--pink)":n<3?"var(--lime)":"#fff";
   return`<span class="chip-f" style="--x:${x}%;--y:${y}%;--r:${r}deg;--k:${n};--bg:${bg};--fs:clamp(${Math.round(a*.62)}px,${(a/13).toFixed(2)}vw,${a}px)">${c.k}</span>`}).join("");
+
+// chip saling mendorong sampai tidak ada yang bertumpuk atau terpotong tepi kartu
+function fitChips(z=1){const box=$("critCloud"),W=box.clientWidth,H=box.clientHeight;if(!W||!H)return;
+  const gx=8,gy=W<420?9:22;      // gy menyisakan ruang untuk gerak mengambang
+  box.style.setProperty("--z",z);
+  let hit;
+  const c=[...box.querySelectorAll(".chip-f")].map((e,n)=>{const [x,y,r]=SPOTS[n],a=Math.abs(r)*Math.PI/180,w=e.offsetWidth,h=e.offsetHeight;
+    return{e,x:x/100*W,y:y/100*H,w:(w*Math.cos(a)+h*Math.sin(a))/2,h:(w*Math.sin(a)+h*Math.cos(a))/2}});
+  for(let k=0;k<400;k++){hit=false;
+    c.forEach((p,i)=>c.slice(i+1).forEach(q=>{const dx=q.x-p.x,dy=q.y-p.y,ox=p.w+q.w+gx-Math.abs(dx),oy=p.h+q.h+gy-Math.abs(dy);
+      if(ox<=0||oy<=0)return;hit=true;
+      if(ox<oy){const m=ox/2*(dx<0?-1:1);p.x-=m;q.x+=m}else{const m=oy/2*(dy<0?-1:1);p.y-=m;q.y+=m}}));
+    c.forEach(p=>{p.x=Math.min(Math.max(p.x,p.w),W-p.w);p.y=Math.min(Math.max(p.y,p.h),H-p.h)});
+    if(!hit)break}
+  if(hit&&z>.7)return fitChips(z-.06);      // kartu terlalu sempit: kecilkan sedikit lalu coba lagi
+  c.forEach(p=>{p.e.style.setProperty("--x",p.x.toFixed(1)+"px");p.e.style.setProperty("--y",p.y.toFixed(1)+"px")})}
+fitChips();document.fonts&&document.fonts.ready.then(()=>fitChips());addEventListener("resize",()=>fitChips(),{signal:SIG});
 
 // 2. perbandingan berpasangan
 const PAIRS=[[2,0],[1,6],[3,0],[5,7]];
@@ -95,14 +115,14 @@ function dist(p){const t=ease(clamp(p*1.8));if(Math.abs(t-distT)<.002)return;dis
 
 // 7. garis 0–1
 $("track").innerHTML=`<div class="trk-axis"></div><span class="trk-end a">0 · A⁻</span><span class="trk-end b">A⁺ · 1</span>`+
-  T.rows.map((r,i)=>`<div class="trk-lane" style="top:${10+i*19}%"><div class="trk-pin" style="--c:${COL[i]};--x:.5"><span>${esc(short(r.l))}</span><i></i><em></em><b></b></div></div>`).join("");
+  T.rows.map((r,i)=>`<div class="trk-lane" style="top:${10+i*19}%"><div class="trk-pin" style="--c:${COL[i]};--x:.5"><span>${esc(short(r.l))}<b></b></span><i></i><em></em></div></div>`).join("");
 const pins=[...document.querySelectorAll(".trk-pin")];
 let trkT=-1;
 function track(p){const t=ease(clamp(p*1.6));if(Math.abs(t-trkT)<.002)return;trkT=t;
   const h=$("track").clientHeight;
   pins.forEach((pin,i)=>{const v=lerp(.5,T.rows[i].s,t),y=h*(.1+i*.19);
     pin.style.setProperty("--x",v.toFixed(4));pin.style.setProperty("--h",Math.max(h-30-y,0)+"px");
-    pin.querySelector("b").textContent="V = "+f(v,3)})}
+    pin.querySelector("b").textContent=f(v,3)})}
 
 // 8. peringkat
 const sorted=[...T.rows].sort((a,b)=>b.s-a.s);
@@ -137,7 +157,7 @@ function render(sim,i,p){
 
 function frame(){
   if(SIG&&SIG.aborted)return;
-  const vh=innerHeight,mob=innerWidth<900,thr=vh*(mob?.86:.55);
+  const vh=innerHeight,mob=innerWidth<=900,thr=vh*(mob?.86:.55);
   sims.forEach(sim=>{
     const r=sim.sec.getBoundingClientRect();if(r.bottom<0||r.top>vh)return;
     let i=0;sim.steps.forEach((s,k)=>{if(s.getBoundingClientRect().top<thr)i=k});

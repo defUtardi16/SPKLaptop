@@ -2,7 +2,8 @@
 "use strict";
 /* ---------- Data ---------- */
 const K=["Harga","Prosesor","RAM","Penyimpanan","GPU","Baterai","Berat","Garansi"],COST=[1,0,0,0,0,0,1,0];
-const G=[[1,0.599,0.569,0.494,0.582,0.898,1.597,1.082],[1.671,1,0.831,1.318,1.1,1.184,1.553,1.87],[1.758,1.204,1,2.035,1.076,1.615,2.19,1.274],[2.025,0.759,0.491,1,0.929,1.364,1.225,1.318],[1.719,0.909,0.929,1.076,1,1.204,1.526,1.435],[1.113,0.845,0.619,0.733,0.831,1,1,1.326],[0.626,0.644,0.457,0.816,0.655,1,1,0.849],[0.924,0.535,0.785,0.759,0.697,0.754,1.177,1]];
+// Matriks gabungan 15 responden (rata-rata geometrik), sama dengan sheet "Bobot AHP" di Excel
+const G=[[1,0.5985658,0.5689165,0.4939114,0.5817991,0.8982659,1.5973551,1.0820939],[1.6706602,1,0.8305442,1.3181057,1.1003837,1.1839936,1.5526628,1.870474],[1.7577271,1.2040298,1,2.0350421,1.0759681,1.6147344,2.1896842,1.2740073],[2.0246546,0.7586645,0.4913903,1,0.9293522,1.363767,1.2250171,1.3181057],[1.7188063,0.9087739,0.9293956,1.0760183,1,1.2040137,1.5260417,1.4348592],[1.1132562,0.8445992,0.6192969,0.7332631,0.8305553,1,1,1.3256101],[0.6260349,0.6440549,0.4566869,0.8163151,0.6552901,1,1,0.8493738],[0.9241342,0.5346238,0.7849249,0.7586645,0.6969325,0.7543696,1.177338,1]];
 // [nama, harga jt, prosesor, RAM, SSD, GPU, baterai, berat, garansi, upgrade, warna]
 const L=[
 // [nama, harga(jt), prosesor, RAM, SSD, GPU, baterai(jam), berat(kg), garansi(th), upgrade, kategori]
@@ -82,11 +83,17 @@ const img=(l,alt=true)=>`<img src="${pic(l)||art(l)}" alt="${alt?esc(l[0]):""}" 
 const pad2=n=>String(n).padStart(2,"0");
 
 /* ---------- Perhitungan ---------- */
-function eig(M){const n=M.length;let v=Array(n).fill(1/n);
-  for(let t=0;t<200;t++){const y=M.map(r=>r.reduce((s,a,j)=>s+a*v[j],0)),s=y.reduce((a,b)=>a+b);v=y.map(x=>x/s)}
-  const y=M.map(r=>r.reduce((s,a,j)=>s+a*v[j],0)),lam=y.reduce((s,a,i)=>s+a/v[i],0)/n;
-  return{w:v,cr:(lam-n)/(n-1)/1.41}}
-const A=eig(G),W0=A.w;
+/* AHP, rumusnya sama dengan Excel: jumlahkan tiap kolom, bagi, lalu rata-ratakan tiap baris.
+   lam = rata-rata (A·w)/w, CI = (lam-n)/(n-1), CR = CI/RI dengan RI(8) = 1,41 */
+function ahp(M){const n=M.length,sum=M[0].map((_,j)=>M.reduce((s,r)=>s+r[j],0)),N=M.map(r=>r.map((v,j)=>v/sum[j])),
+    w=N.map(r=>r.reduce((s,v)=>s+v,0)/n),lam=M.reduce((s,r,i)=>s+r.reduce((t,v,j)=>t+v*w[j],0)/w[i],0)/n,ci=(lam-n)/(n-1);
+  return{M,N,sum,w,lam,ci,cr:Math.max(ci,0)/1.41}}
+const A=ahp(G),W0=A.w;
+/* Nilai Likert 1-5 -> matriks berpasangan. Selisih nilai dibaca di skala Saaty:
+   0 -> 1 (sama penting), 1 -> 3, 2 -> 5, 3 -> 7, 4 -> 9 (mutlak lebih penting). Arah sebaliknya = kebalikannya.
+   Sudah dicek untuk semua 495 kombinasi jawaban: CR tertinggi 0,040, jadi selalu di bawah 0,1. */
+const saaty=(a,b)=>a>=b?2*(a-b)+1:1/(2*(b-a)+1);
+const likertM=v=>v.map(a=>v.map(b=>saaty(a,b)));
 
 function topsis(list,w){
   // RAM di atas 32 GB dan SSD di atas 1 TB dianggap setara 32 GB / 1 TB, supaya laptop ekstrem tidak mendominasi normalisasi
@@ -96,5 +103,8 @@ function topsis(list,w){
   const ip=[],im=[];
   for(let j=0;j<n;j++){const c=V.map(r=>r[j]);ip[j]=COST[j]?Math.min(...c):Math.max(...c);im[j]=COST[j]?Math.max(...c):Math.min(...c)}
   const rows=list.map((l,i)=>{let dp=0,dn=0;V[i].forEach((v,j)=>{dp+=(v-ip[j])**2;dn+=(v-im[j])**2});dp=Math.sqrt(dp);dn=Math.sqrt(dn);
-    return{l,R:R[i],V:V[i],dp,dn,s:dn/((dp+dn)||1),rel:V[i].map((v,j)=>Math.abs(v-im[j])/(Math.abs(ip[j]-im[j])||1)*w[j])}});
+    return{l,R:R[i],V:V[i],dp,dn,s:dn/((dp+dn)||1),
+      // g = posisi 0..1 di antara nilai terburuk dan terbaik (null kalau semua laptop sama), rel = g x bobot
+      g:V[i].map((v,j)=>ip[j]===im[j]?null:Math.abs(v-im[j])/Math.abs(ip[j]-im[j])),
+      rel:V[i].map((v,j)=>Math.abs(v-im[j])/(Math.abs(ip[j]-im[j])||1)*w[j])}});
   return{rows,ip,im}}

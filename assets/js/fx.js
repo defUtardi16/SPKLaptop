@@ -24,7 +24,7 @@ if(smoothOn){
   addEventListener("wheel",e=>{
     if(e.ctrlKey||locked)return;
     if(Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
-    if(e.target.closest(".spec-body"))return;
+    if(e.target.closest(".spec-body,.proc"))return;
     e.preventDefault();
     if(!running)target=scrollY;
     go(target+e.deltaY*(e.deltaMode===1?40:1))},{passive:false});
@@ -32,14 +32,14 @@ if(smoothOn){
 document.addEventListener("click",e=>{
   const a=e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented)return;
   const id=a.getAttribute("href");const el=id.length>1?q(id):document.body;if(!el)return;
-  e.preventDefault();setMenu(false);go(id==="#top"?0:el.getBoundingClientRect().top+scrollY);
+  e.preventDefault();setMenu(false);go(id==="#top"?0:el.getBoundingClientRect().top+scrollY-(parseFloat(getComputedStyle(el).scrollMarginTop)||0));
   history.replaceState(null,"",id)});
 
 /* ---------- Menu ---------- */
 function setMenu(open){
   const menu=q("#menu"),mb=q("#menuBtn"),mt=q("#menuTxt");
   if(!menu||!mb||!mt)return;
-  menu.classList.toggle("open",open);menu.inert=!open;mb.setAttribute("aria-expanded",open);
+  menu.classList.toggle("open",open);menu.inert=!open;mb.setAttribute("aria-expanded",open);const hd=q(".top");hd&&hd.classList.toggle("menu-on",open);
   const t=open?"Tutup":"Menu";mt.textContent=t;mt.dataset.t=t;
   document.body.style.overflow=open?"hidden":"";locked=open}
 window.spkSetMenu=setMenu;
@@ -57,7 +57,7 @@ try{const from=sessionStorage.getItem("spk-pt");
 /* Pindah halaman tanpa reload: isi <body> diganti, skrip halaman dijalankan ulang,
    sedangkan pemutar lagu, kursor, dan tirai tetap hidup. Lagu tidak terputus. */
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const ONCE=/\/assets\/js\/(data|specs|catalog|photos|fx)\.js(\?.*)?$/;
+const ONCE=/\/assets\/js\/(data|specs|catalog|photos|radar|fx)\.js(\?.*)?$/;
 const loadedJs=new Set(qa("script[src]").map(x=>x.src));
 let navBusy=false,curPath=location.pathname;
 const pageOf=u=>u.pathname.replace(/\/index\.html?$/,"/");
@@ -268,6 +268,9 @@ let lastY=scrollY,vel=0;
 (function frame(){
   const y=scrollY,h=maxY();
   prog.style.transform=`scaleX(${h>0?(y/h).toFixed(4):0})`;
+  const hd=q(".top");
+  if(hd){hd.classList.toggle("bar",y>24);
+    if(y<160||y<lastY-1)hd.classList.remove("away");else if(y>lastY+1)hd.classList.add("away")}
   vel+=((y-lastY)-vel)*.12;lastY=y;
   if(!RMx){
     const sp=1+Math.min(Math.abs(vel)/6,5),dir=vel<-.5?-1:1;
